@@ -775,6 +775,31 @@ function viaTeam(list) {
   return logSearch(list).some(r => /^제\d교학팀$/.test(r.dept));
 }
 
+// ---- 사용 통계 (GoatCounter, github.io 주소에서만 동작)
+// 통화 기록 내용·비고는 절대 보내지 않고, 검색어와 기능 사용 횟수만 보냄
+const GC_CODE = "suminnii";
+const GC_ON = GC_CODE.indexOf("__") !== 0 && /github\.io$/.test(location.hostname);
+if (GC_ON) {
+  window.goatcounter = { no_onload: false };
+  const sc = document.createElement("script");
+  sc.async = true; sc.src = "https://gc.zgo.at/count.js";
+  sc.dataset.goatcounter = `https://${GC_CODE}.goatcounter.com/count`;
+  document.head.appendChild(sc);
+}
+function track(path, title) {
+  if (!GC_ON) return;
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path.slice(0, 80), title: title || path, event: true }); } catch (e) {}
+}
+let trackT = 0, lastTracked = "";
+function trackSearch(q, found) {
+  clearTimeout(trackT);
+  trackT = setTimeout(() => {
+    const k = q.trim(); if (!k || k === lastTracked) return; lastTracked = k;
+    // 결과가 있는 검색어만 이름을 남기고, 못 찾은 검색은 횟수만 셈
+    if (found && k.length <= 20) track("검색/" + k, "검색: " + k); else track("검색-결과없음", "검색 결과 없음");
+  }, 1500);
+}
+
 function render() {
   const q = $("#q").value.trim();
   picks = [];
@@ -805,6 +830,7 @@ function render() {
 
   if (!html) html = '<div class="empty">찾는 번호가 없어요. 아래 "전체 번호표 보기"에서 찾고, 오른쪽에 직접 써서 기록하면 다음부터 검색돼요.</div>';
   $("#res").innerHTML = html;
+  trackSearch(q, picks.length > 0 || /학과 입력/.test(html));
   const mq = $("#mq");
   const mbase = picks.length;
   if (mq) mq.addEventListener("input", () => {
@@ -843,6 +869,7 @@ function setSeg(sel, v) {
   if (sel === "#mode") mode = v; else note = v;
 }
 function add() {
+  track("기능/통화기록추가", "통화 기록 추가");
   const r = line();
   if (!r.q || !r.dept) { toast("요청내용과 부서를 채워 주세요"); return; }
   for (const g in ROT) { const i = ROT[g].indexOf(r.ext); if (i >= 0 && r.dept === "입학관리실") rot[g] = (i + 1) % ROT[g].length; }
@@ -888,7 +915,7 @@ $("#rngo").addEventListener("click", () => {
   if (from === to) { toast("두 이름이 같아요"); return; }
   const exists = DIR.some(d => d[0] === from) || MAJORS.some(m => m[1] === from);
   if (!exists) { toast("그 부서명이 번호표에 없어요"); return; }
-  renames.push({ from, to, date: today() }); saveRenames();
+  renames.push({ from, to, date: today() }); saveRenames(); track("기능/부서명변경", "부서명 변경");
   // 이미 저장된 번호 변경·추가 내역의 부서명도 같이 바꿈
   for (const c of changes) if (c.dept === from) c.dept = to;
   for (const a of adds) if (a.dept === from) a.dept = to;
@@ -915,7 +942,7 @@ $("#mtab").addEventListener("click", e => { const b = e.target.closest("button")
 $("#adgo").addEventListener("click", () => {
   const dept = $("#ad1").value.trim(), topic = $("#ad2").value.trim(), ext = splitExt($("#ad3").value.trim()).join(", "), memo = $("#ad4").value.trim();
   if (!dept || !topic || !ext) { toast("부서, 담당 업무, 내선번호를 채워 주세요"); return; }
-  adds.push({ dept, topic, ext, memo, date: today() }); saveAdds();
+  adds.push({ dept, topic, ext, memo, date: today() }); saveAdds(); track("기능/번호추가", "내선번호 추가");
   applyChanges(); renderFull(); render(); renderAdList();
   for (const id of ["#ad1", "#ad2", "#ad3", "#ad4"]) $(id).value = "";
   toast(`${dept} ${ext} 추가했어요`);
@@ -969,7 +996,7 @@ $("#chgo").addEventListener("click", () => {
   if (from === to) { toast("두 번호가 같아요"); return; }
   const n = usages(from, dept).length;
   if (!n) { toast("그 번호가 번호표에 없어요"); return; }
-  changes.push({ from, to, dept, date: today() }); saveChanges();
+  changes.push({ from, to, dept, date: today() }); saveChanges(); track("기능/번호변경", "내선번호 변경");
   applyChanges(); renderFull(); render(); renderChList();
   $("#ch1").value = ""; $("#ch2").value = ""; $("#ch3").value = ""; showUse();
   toast(`${from} → ${to}, ${n}군데 바꿨어요`);
@@ -1094,6 +1121,7 @@ $("#acl").addEventListener("mousedown", e => { const li = e.target.closest("li")
 $("#add").addEventListener("click", add);
 $("#log").addEventListener("click", e => { const b = e.target.closest("button[data-del]"); if (b) { log.splice(+b.dataset.del, 1); save(); renderLog(); render(); } });
 $("#copy").addEventListener("click", async () => {
+  track("기능/시트복사", "구글시트용 복사");
   if (!log.length) { toast("복사할 기록이 없어요"); return; }
   const tsv = log.map(r => [r.date, r.q, r.a, r.note].map(v => String(v).replace(/[\t\n]/g, " ")).join("\t")).join("\n");
   try { await navigator.clipboard.writeText(tsv); toast(`${log.length}줄 복사했어요. 시트에 붙여넣으세요`); }
@@ -1105,6 +1133,23 @@ $("#cfy").addEventListener("click", () => { log = []; save(); renderLog(); rende
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#lk").hidden) { closeLock(); return; } if (e.key === "Escape" && !$("#md").hidden) { closeMd(); return; } if (e.key === "/" && !["INPUT"].includes(document.activeElement.tagName)) { e.preventDefault(); $("#q").focus(); } });
 
 render(); renderLog(); preview(); $("#q").focus();
+
+// ---- 자동 업데이트: github.io 주소에서 5분마다 새 버전이 올라왔는지 확인
+if (/github\.io$/.test(location.hostname)) {
+  const sig = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; };
+  let mine = null;
+  fetch(location.href, { cache: "no-store" }).then(r => r.text()).then(t => { mine = sig(t); }).catch(() => {});
+  setInterval(() => {
+    if (mine === null) return;
+    fetch(location.href, { cache: "no-store" }).then(r => r.text()).then(t => {
+      if (sig(t) === mine) return;
+      // 입력 중이면 기다렸다가, 손을 떼고 있을 때 새로고침 (기록은 브라우저에 남아 있음)
+      const busy = ["#fq", "#fd", "#fe", "#q"].some(id => $(id).value.trim()) || !$("#md").hidden;
+      if (busy) { toast("새 버전이 있어요. 입력을 마치면 자동으로 바뀌어요"); return; }
+      location.reload();
+    }).catch(() => {});
+  }, 300000);
+}
 }
 </script>
 </body>
