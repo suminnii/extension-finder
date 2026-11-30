@@ -23,7 +23,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans KR
 .top{position:relative}
 .topin{max-width:1500px;margin:0 auto}
 .ttl{padding-right:180px}
-.hbtn{margin-top:10px;background:transparent;color:#fff;border:1.5px solid #fff;font-weight:700;font-size:15px;min-height:36px;padding:0 12px;border-radius:8px}
+.hbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hbtn{background:transparent;color:#fff;border:1.5px solid #fff;font-weight:700;font-size:15px;min-height:36px;padding:0 12px;border-radius:8px}
 .hbtn:hover{background:rgba(255,255,255,.15)}
 .hbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .logowrap{position:absolute;right:max(1.5vw,10px);top:0;bottom:0;display:flex;align-items:center}
@@ -43,6 +44,49 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans KR
 .chrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
 .chrow b{font-family:"Inter Tight",sans-serif;font-size:19px}
 .chrow button{min-height:36px;font-size:14px}
+.manbox{width:min(1000px,100%);height:min(900px,92vh);max-height:none;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.manhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 12px 22px;background:#5a2d91;color:#fff}
+.manhd h2{margin:0;font-size:22px;color:#fff}
+.manhd button{min-height:38px;font-size:15px;font-weight:700;background:transparent;color:#fff;border:1.5px solid #fff;border-radius:8px}
+.manhd button:hover{background:rgba(255,255,255,.15)}
+.manbox iframe{flex:1;width:100%;border:0;background:var(--bg)}
+.mnmiss{flex:1;display:grid;place-items:center;text-align:center;padding:30px;font-size:18px;line-height:1.8;background:var(--bg)}
+.mnmiss[hidden]{display:none}
+.fbbox{width:min(760px,100%);height:auto;max-height:min(900px,92vh)}
+.fbin{flex:1;display:flex;flex-direction:column;gap:14px;padding:18px;overflow:auto;background:var(--bg)}
+.fbhi{background:var(--vio2);border-radius:14px;padding:18px 20px;text-align:center}
+.fbhi h3{margin:0 0 6px;font-size:21px;color:var(--vio)}
+.fbhi p{margin:0;font-size:16px;color:var(--mute)}
+.fbboard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 20px 4px}
+.fbtop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.fbcnt{margin:0;font-size:18px;font-weight:700}
+.fbcnt b{color:var(--vio)}
+.fbsort{display:flex;gap:4px}
+.fbsort button{min-height:34px;padding:0 8px;font-size:15px;background:transparent;border:0;color:var(--mute);font-weight:500}
+.fbsort button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.fbform{padding:16px 0 14px;border-bottom:1px solid var(--line)}
+.fbrow{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px}
+#fbc{width:100%;min-height:96px;resize:vertical;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#fbc:focus{border-color:var(--vio);outline:none}
+#fbs{height:auto;min-height:96px;border-radius:10px;font-weight:700;font-size:17px;background:var(--vio);color:var(--panel);border:0}
+#fbs:disabled{background:var(--line);color:var(--mute);cursor:default}
+.fbsub{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+#fbn{width:220px;min-height:40px;font-size:16px;padding:6px 12px}
+.fbnote{margin:0;font-size:14px;color:var(--mute)}
+.fbhp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fbitem{padding:16px 4px;border-bottom:1px solid var(--line)}
+.fbitem:last-child{border-bottom:0}
+.fbname{font-weight:700;font-size:17px}
+.fbtxt{margin:6px 0 4px;white-space:pre-wrap;font-size:17px;line-height:1.6}
+.fbtime{font-size:14px;color:var(--mute)}
+.fbans{margin-top:10px;background:var(--vio2);border-radius:10px;padding:10px 14px;font-size:16px;white-space:pre-wrap}
+.fbans b{color:var(--vio)}
+.fbfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fblike{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:99px;background:transparent;border:1px solid var(--line);color:var(--mute);font-size:15px}
+.fblike svg{width:17px;height:17px}
+.fblike[aria-pressed=true]{color:var(--blue);border-color:var(--blue);background:var(--blue2)}
+.fbempty{padding:26px 0;text-align:center;color:var(--mute);font-size:16px}
+.fbwait{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:22px 20px;text-align:center;font-size:17px}
 @media(max-width:600px){.logowrap{display:none}.ttl{padding-right:0}}
 h1{font:700 clamp(28px,3.4vw,38px)/1.1 "Noto Sans KR",sans-serif;margin:0 0 6px}
 .sub{margin:0;font-size:17px;opacity:.9}
@@ -142,7 +186,7 @@ kbd{font:14px "Inter Tight",sans-serif;border:1px solid var(--line);border-radiu
   <div class="ttl">
     <h1>내선번호 찾기</h1>
     <p class="sub">성신여자대학교 교환실 02-920-7114</p>
-    <button type="button" id="chg" class="hbtn">내선번호 변경/추가</button>
+    <div class="hbtns"><button type="button" id="chg" class="hbtn">내선번호 변경/추가</button><button type="button" id="man" class="hbtn">사용 방법</button><button type="button" id="fbb" class="hbtn">피드백 보내기</button></div>
   </div>
   <div class="logowrap">
     <label class="logo" id="logo"><input type="file" id="logof" accept="image/*"><img id="logoi" alt="로고"><span id="logot">로고·캐릭터<br>이미지 넣기</span></label>
@@ -192,7 +236,7 @@ kbd{font:14px "Inter Tight",sans-serif;border:1px solid var(--line);border-radiu
   <div id="chlist"></div>
   <h3 class="mh">추가한 번호</h3>
   <div id="adlist"></div>
-  <p class="hint">바꾸거나 추가한 번호는 이 PC의 크롬에만 저장돼요. 다른 PC에도 똑같이 하려면 "내역 복사"를 눌러 Claude에게 보내 새 파일을 받으세요.</p>
+  <p class="hint">바꾸거나 추가한 번호는 이 PC의 크롬에만 저장돼요. 다른 PC에도 똑같이 적용하려면 "내역 복사"를 눌러 김수민(IT운영팀 행정인턴)에게 보내 주세요.</p>
   <div class="acts"><button type="button" id="chcopy">내역 복사</button><button type="button" id="chclose">닫기</button></div>
 </div></div>
 <div class="wrap">
@@ -267,6 +311,40 @@ kbd{font:14px "Inter Tight",sans-serif;border:1px solid var(--line);border-radiu
   Developed by <b>김수민</b> (성신여자대학교 IT운영팀 행정인턴)<br>
   Initial Release · November 2026 · 교환실 업무 지원용 프로그램
 </footer>
+<div class="modal" id="fb" hidden><div class="mbox manbox fbbox" role="dialog" aria-modal="true" aria-labelledby="fbt">
+  <div class="manhd"><h2 id="fbt">피드백 보내기</h2><button type="button" id="fbx">닫기 ✕</button></div>
+  <div class="fbin">
+    <div class="fbhi"><h3>💌 여러분의 의견을 들려주세요!</h3><p>작은 불편함도 좋아요. 여러분의 의견을 반영해 더 편리한 프로그램으로 만들어 갈게요.</p></div>
+    <div class="fbboard" id="fbboard">
+      <div class="fbtop">
+        <p class="fbcnt" id="fbcnt">댓글 <b>0</b></p>
+        <div class="fbsort" id="fbsort">
+          <button type="button" data-v="new" aria-pressed="true">최신순</button>
+          <button type="button" data-v="old" aria-pressed="false">등록순</button>
+          <button type="button" data-v="like" aria-pressed="false">공감순</button>
+        </div>
+      </div>
+      <form class="fbform" id="fbform" autocomplete="off">
+        <div class="fbrow">
+          <textarea id="fbc" maxlength="1000" aria-label="댓글" placeholder="불편한 점, 바라는 기능, 사용 후기 무엇이든 남겨 주세요."></textarea>
+          <button type="submit" id="fbs" disabled>등록</button>
+        </div>
+        <div class="fbsub">
+          <input type="text" id="fbn" maxlength="20" aria-label="닉네임" placeholder="닉네임 (비우면 익명)">
+          <p class="fbnote">누구나 볼 수 있으니 연락처 같은 개인정보는 적지 말아 주세요.</p>
+        </div>
+        <div class="fbhp" aria-hidden="true"><input type="text" id="fbh" tabindex="-1"></div>
+      </form>
+      <div id="fblist"></div>
+    </div>
+    <div class="fbwait" id="fbw" hidden>의견 게시판을 준비하고 있어요.<br>그동안은 IT운영팀 행정인턴 <b>김수민</b>에게 편하게 말씀해 주세요.</div>
+  </div>
+</div></div>
+<div class="modal" id="mn" hidden><div class="mbox manbox" role="dialog" aria-modal="true" aria-labelledby="mnt">
+  <div class="manhd"><h2 id="mnt">사용 방법</h2><button type="button" id="mnx">닫기 ✕</button></div>
+  <iframe id="mnf" title="사용 방법"></iframe>
+  <div class="mnmiss" id="mnm" hidden>사용 방법 파일(<b>manual.html</b>)을 찾지 못했어요.<br>GitHub 저장소에 <b>manual.html</b>이라는 이름 그대로 올라가 있는지 확인해 주세요.</div>
+</div></div>
 <div class="modal" id="lk" hidden><div class="mbox lbox" role="dialog" aria-modal="true" aria-labelledby="lkt">
   <h2 id="lkt">관리자 확인</h2>
   <p class="hint" id="lkmsg">번호를 바꾸거나 추가하려면 관리자 비밀번호가 필요해요.</p>
@@ -987,6 +1065,86 @@ $("#lkgo").addEventListener("click", lockGo);
 $("#lkno").addEventListener("click", closeLock);
 for (const id of ["#lk1", "#lk2"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); lockGo(); } });
 $("#chg").addEventListener("click", openMd);
+// ---- 사용 방법 (manual.html을 창 안에 띄움)
+// ---- 피드백 (댓글 게시판, 저장소는 구글 시트 + Apps Script). 주소를 아래에 넣으면 켜져요.
+const FB_API = "https://script.google.com/macros/s/AKfycbwzx8T4zN5HrbwG1kTI1ENZuxYjGiT_b7AI3Cl7gL73OjPMn0gIZy1k8P_nwVPrEwKZFA/exec";
+const FBLK = "gyohwan-fb-liked-v1";
+let fbData = [], fbSort = "new", fbLiked = {};
+try { fbLiked = JSON.parse(localStorage.getItem(FBLK) || "{}"); } catch (e) {}
+const fbTime = s => { const d = new Date(s); if (isNaN(d)) return ""; const p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const THUMB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 4-7a2 2 0 0 1 2.9 2.3L13 10h6.2a2 2 0 0 1 2 2.4l-1.6 7A2 2 0 0 1 17.6 21H7"/></svg>';
+function fbRender() {
+  // 닉네임이 없으면 먼저 남긴 순서대로 익명1, 익명2 …
+  const byOld = [...fbData].sort((a, b) => new Date(a.t) - new Date(b.t));
+  let k = 0; const anon = new Map(); byOld.forEach(x => { if (!x.n) anon.set(x.id, "익명" + (++k)); });
+  const list = fbSort === "old" ? byOld : fbSort === "like" ? [...fbData].sort((a, b) => (b.l || 0) - (a.l || 0) || new Date(b.t) - new Date(a.t)) : [...byOld].reverse();
+  $("#fbcnt").innerHTML = `댓글 <b>${list.length}</b>`;
+  $("#fblist").innerHTML = list.length ? list.map(x => `<div class="fbitem">
+    <div class="fbname">${esc(x.n || anon.get(x.id))}</div>
+    <p class="fbtxt">${esc(x.c)}</p>
+    <div class="fbfoot"><span class="fbtime">${esc(fbTime(x.t))}</span><button type="button" class="fblike" data-id="${esc(x.id)}" aria-pressed="${fbLiked[x.id] ? "true" : "false"}" aria-label="공감">${THUMB}<span>${x.l || 0}</span></button></div>
+    ${x.a ? `<div class="fbans"><b>↳ 김수민</b><br>${esc(x.a)}</div>` : ""}
+  </div>`).join("") : '<p class="fbempty">아직 댓글이 없어요. 첫 의견을 남겨 주세요!</p>';
+}
+function fbLoad() {
+  if (!FB_API) return;
+  fetch(FB_API, { cache: "no-store" }).then(r => r.json()).then(d => { fbData = Array.isArray(d) ? d : []; fbRender(); })
+    .catch(() => { $("#fblist").innerHTML = '<p class="fbempty">댓글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'; });
+}
+const fbPost = body => fetch(FB_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(r => r.json());
+const openFb = () => {
+  if (!$("#mn").hidden) $("#mn").hidden = true;
+  $("#fbboard").hidden = !FB_API; $("#fbw").hidden = !!FB_API;
+  $("#fb").hidden = false; if (FB_API) { $("#fblist").innerHTML = '<p class="fbempty">댓글을 불러오는 중…</p>'; fbLoad(); }
+  (FB_API ? $("#fbc") : $("#fbx")).focus(); track("기능/피드백", "피드백 열기");
+};
+$("#fbc").addEventListener("input", () => { $("#fbs").disabled = !$("#fbc").value.trim(); });
+$("#fbc").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("#fbform").requestSubmit(); } });
+$("#fbsort").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; fbSort = b.dataset.v; document.querySelectorAll("#fbsort button").forEach(x => x.setAttribute("aria-pressed", x === b)); fbRender(); });
+$("#fbform").addEventListener("submit", e => {
+  e.preventDefault();
+  const c = $("#fbc").value.trim(), n = $("#fbn").value.trim();
+  if (!c) { $("#fbc").focus(); return; }
+  const btn = $("#fbs"); btn.disabled = true; btn.textContent = "등록 중";
+  fbPost({ c, n, hp: $("#fbh").value })
+    .then(r => { if (!r.ok) throw 0; $("#fbc").value = ""; toast("댓글을 남겼어요. 고마워요!"); track("기능/피드백작성", "피드백 작성"); fbSort = "new"; document.querySelectorAll("#fbsort button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === "new")); fbLoad(); })
+    .catch(() => { toast("등록하지 못했어요. 잠시 뒤 다시 눌러 주세요"); })
+    .finally(() => { btn.textContent = "등록"; btn.disabled = !$("#fbc").value.trim(); });
+});
+$("#fblist").addEventListener("click", e => {
+  const b = e.target.closest(".fblike"); if (!b) return;
+  const id = b.dataset.id; if (fbLiked[id]) { toast("이미 공감했어요"); return; }
+  const x = fbData.find(v => String(v.id) === id); if (!x) return;
+  x.l = (x.l || 0) + 1; fbLiked[id] = 1; try { localStorage.setItem(FBLK, JSON.stringify(fbLiked)); } catch (err) {}
+  fbRender();
+  fbPost({ act: "like", id }).catch(() => {});
+});
+const closeFb = () => { $("#fb").hidden = true; $("#fbb").focus(); };
+$("#fbb").hidden = !FB_API; // 게시판 주소를 넣기 전에는 버튼을 숨김
+$("#fbb").addEventListener("click", openFb);
+$("#fbx").addEventListener("click", closeFb);
+$("#fb").addEventListener("click", e => { if (e.target === e.currentTarget) closeFb(); });
+if (location.hash === "#feedback") { history.replaceState(null, "", location.pathname + location.search); openFb(); }
+const openMan = () => {
+  const f = $("#mnf");
+  f.onload = () => { if (FB_API) try { f.contentWindow.postMessage("fb-on", "*"); } catch (e) {} };
+  if (!f.dataset.ok) {
+    // 파일 내용을 가져와 창 안에 직접 넣음 (미리보기 환경에서도 열리게)
+    fetch("manual.html", { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("missing"); return r.text(); })
+      .then(html => { f.srcdoc = html; f.dataset.ok = "1"; f.hidden = false; $("#mnm").hidden = true; })
+      .catch(err => {
+        if (err && err.message === "missing") { f.hidden = true; $("#mnm").hidden = false; }
+        else { f.src = "manual.html"; f.dataset.ok = "1"; f.hidden = false; $("#mnm").hidden = true; } // 내 PC에서 파일로 열었을 때
+      });
+  }
+  $("#mn").hidden = false; $("#mnx").focus(); track("기능/사용방법", "사용 방법 열기");
+};
+const closeMan = () => { $("#mn").hidden = true; $("#man").focus(); };
+$("#man").addEventListener("click", openMan);
+$("#mnx").addEventListener("click", closeMan);
+$("#mn").addEventListener("click", e => { if (e.target === e.currentTarget) closeMan(); });
+window.addEventListener("message", e => { if (e.data === "close-manual" && !$("#mn").hidden) closeMan(); if (e.data === "open-feedback") openFb(); });
 $("#chclose").addEventListener("click", closeMd);
 $("#md").addEventListener("click", e => { if (e.target.id === "md") closeMd(); });
 for (const id of ["#ch1", "#ch3"]) $(id).addEventListener("input", showUse);
@@ -1010,7 +1168,7 @@ $("#chlist").addEventListener("click", e => {
 $("#chcopy").addEventListener("click", async () => {
   if (!changes.length && !adds.length && !renames.length) { toast("바꾸거나 추가한 내용이 없어요"); return; }
   const txt = "내선번호 변경/추가 내역\n" + renames.map(r => `[부서명] ${r.from} → ${r.to} (${r.date})`).concat(changes.map(c => `[변경] ${c.dept || "전체"}: ${c.from} → ${c.to} (${c.date})`)).concat(adds.map(a => `[추가] ${a.dept} / ${a.topic} / ${a.ext}${a.memo ? " / " + a.memo : ""} (${a.date})`)).join("\n");
-  try { await navigator.clipboard.writeText(txt); toast("복사했어요. Claude에게 붙여넣어 보내 주세요"); }
+  try { await navigator.clipboard.writeText(txt); toast("복사했어요. 김수민에게 붙여넣어 보내 주세요"); }
   catch (err) { toast("복사가 막혔어요. 목록을 드래그해서 복사해 주세요"); }
 });
 
@@ -1135,7 +1293,7 @@ $("#copy").addEventListener("click", async () => {
 $("#wipe").addEventListener("click", () => $("#cf").classList.add("on"));
 $("#cfn").addEventListener("click", () => $("#cf").classList.remove("on"));
 $("#cfy").addEventListener("click", () => { log = []; save(); renderLog(); render(); $("#cf").classList.remove("on"); toast("비웠어요"); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#lk").hidden) { closeLock(); return; } if (e.key === "Escape" && !$("#md").hidden) { closeMd(); return; } if (e.key === "/" && !["INPUT"].includes(document.activeElement.tagName)) { e.preventDefault(); $("#q").focus(); } });
+document.addEventListener("keydown", e => { if (!$("#fb").hidden) { if (e.key === "Escape") closeFb(); return; } if (!$("#mn").hidden) { if (e.key === "Escape") closeMan(); return; } if (e.key === "Escape" && !$("#lk").hidden) { closeLock(); return; } if (e.key === "Escape" && !$("#md").hidden) { closeMd(); return; } if (e.key === "/" && !["INPUT"].includes(document.activeElement.tagName)) { e.preventDefault(); $("#q").focus(); } });
 
 render(); renderLog(); preview(); $("#q").focus();
 
@@ -1149,7 +1307,7 @@ if (/github\.io$/.test(location.hostname)) {
     fetch(location.href, { cache: "no-store" }).then(r => r.text()).then(t => {
       if (sig(t) === mine) return;
       // 입력 중이면 기다렸다가, 손을 떼고 있을 때 새로고침 (기록은 브라우저에 남아 있음)
-      const busy = ["#fq", "#fd", "#fe", "#q"].some(id => $(id).value.trim()) || !$("#md").hidden;
+      const busy = ["#fq", "#fd", "#fe", "#q", "#fbc"].some(id => $(id).value.trim()) || !$("#md").hidden || !$("#mn").hidden || !$("#fb").hidden;
       if (busy) { toast("새 버전이 있어요. 입력을 마치면 자동으로 바뀌어요"); return; }
       location.reload();
     }).catch(() => {});
