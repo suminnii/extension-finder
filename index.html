@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내선번호 찾기</title>
+<meta name="author" content="김수민 (성신여자대학교 IT운영팀 행정인턴)">
+<meta name="version" content="1.0.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 교환실 책상 위 도구 — 빠르고 또렷하게, 멀리서도 읽히게
+   IDEA: 벽에 붙은 내선 번호표를 화면으로 옮긴 것
+   PICTURE: 검색창과 그 아래 번호표 모양의 표, 번호는 크게
+   COLOUR and TYPE: 성신여대 상징색 보라(주)와 파랑(강조), 흰 바탕 / Inter Tight 숫자 + Noto Sans KR
+   LAYOUT: 보라 머리띠, 왼쪽 검색·결과 표, 오른쪽 기록 패널, 900px 아래는 한 줄 */
+:root{color-scheme:light dark;--bg:light-dark(#f3f0f8,#17141d);--panel:light-dark(#ffffff,#221e2a);--ink:light-dark(#1d1726,#f1edf6);--mute:light-dark(#5f5870,#b3abc2);--line:light-dark(#d9d2e6,#3b3448);--vio:light-dark(#5a2d91,#b48ee6);--vio2:light-dark(#ece4f7,#352a47);--blue:light-dark(#1d5fc4,#6fa6ff);--blue2:light-dark(#e6efff,#1f2d45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{zoom:.9;word-break:keep-all}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.top{background:#5a2d91;color:#fff;padding:22px max(4vw,14px) 20px}
+.top{position:relative}
+.topin{max-width:1500px;margin:0 auto}
+.ttl{padding-right:180px}
+.hbtn{margin-top:10px;background:transparent;color:#fff;border:1.5px solid #fff;font-weight:700;font-size:15px;min-height:36px;padding:0 12px;border-radius:8px}
+.hbtn:hover{background:rgba(255,255,255,.15)}
+.hbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.logowrap{position:absolute;right:max(1.5vw,10px);top:0;bottom:0;display:flex;align-items:center}
+.logo{width:140px;height:100%;border:2px dashed rgba(255,255,255,.6);border-radius:14px;display:grid;place-items:center;cursor:pointer;overflow:hidden;text-align:center;font-size:15px;line-height:1.4;color:#fff;position:relative}
+.logo input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.logo img{position:absolute;top:10px;bottom:10px;left:0;width:100%;height:calc(100% - 20px);object-fit:contain;object-position:center;display:none}
+.logo{border-color:rgba(255,255,255,.6)}.logo:not(.has){width:150px;height:120px}.logo.has{border-color:transparent}.logo.has img{display:block}.logo.has span{display:none}
+.logox{display:none;position:absolute;right:0;bottom:-4px;min-height:28px;font-size:12px;padding:0 8px;background:rgba(90,45,145,.85);color:#fff;border:1px solid rgba(255,255,255,.5);opacity:0;transition:opacity .15s}
+.logowrap:hover .logox,.logox:focus-visible{opacity:1}
+.logo.has+.logox{display:block}
+.modal{position:fixed;inset:0;background:rgba(20,10,35,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.mbox{background:var(--panel);border-radius:16px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto;border:2px solid var(--vio)}
+.mh{font-size:18px;margin:20px 0 6px;color:var(--vio)}
+.tabs{margin:6px 0 4px}.tabs button{font-size:17px;font-weight:700}
+.mbox section[hidden]{display:none}
+.chrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.chrow b{font-family:"Inter Tight",sans-serif;font-size:19px}
+.chrow button{min-height:36px;font-size:14px}
+@media(max-width:600px){.logowrap{display:none}.ttl{padding-right:0}}
+h1{font:700 clamp(28px,3.4vw,38px)/1.1 "Noto Sans KR",sans-serif;margin:0 0 6px}
+.sub{margin:0;font-size:17px;opacity:.9}
+.wrap{max-width:1500px;margin:0 auto;padding:22px max(4vw,14px) 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.search{display:flex;gap:8px}
+#q{flex:1;font-size:24px;padding:14px 18px;border:2px solid var(--vio);border-radius:12px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:4px solid var(--blue2);outline-offset:0}
+button{font:inherit;font-size:17px;min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--vio2);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+button.pri{background:var(--vio);color:var(--panel);border-color:var(--vio);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chips button{min-height:42px;font-size:17px;padding:0 16px;border-radius:99px;background:var(--panel);border:1.5px solid var(--vio);color:var(--vio);font-weight:500}
+.chips button[aria-pressed=true]{background:var(--vio);color:var(--panel)}
+.hint{font-size:15px;color:var(--ink);font-weight:400;margin:8px 0 0}
+#res{margin-top:16px;display:grid;gap:14px}
+.sec{font-size:19px;color:var(--ink);margin:4px 0 -6px;font-weight:700}
+.guide{border:2px solid var(--blue);border-radius:12px;padding:14px;background:var(--blue2)}
+.guide h3{margin:0 0 12px;font-size:23px;color:var(--blue)}
+#res .hint{font-size:17px}
+.guide .tbl td.nm{width:44%}
+.tbl{width:100%;border-collapse:collapse;background:var(--panel);border:2px solid var(--vio);font-size:20px}
+.tbl th{background:var(--vio);color:#fff;font-weight:700;font-size:18px;padding:10px 12px;text-align:center;border:1px solid var(--vio);white-space:nowrap}
+.tbl th.rec{background:var(--blue);border-color:var(--blue)}
+.tbl td{border:1px solid var(--line);padding:11px 14px;vertical-align:middle;font-weight:600;font-size:21px;color:var(--ink)}
+.tbl td.dept{background:var(--vio2);font-weight:700;font-size:22px;text-align:center;width:9em;color:var(--ink)}
+.tbl td.dept small,.tbl td.nm small{display:block;font-weight:500;font-size:18px;color:var(--ink);margin-top:3px}
+.tbl td.num{text-align:center;white-space:nowrap}
+.tbl tr.grp>td{border-top:3px solid var(--vio)}
+.tbl tbody tr.grp:first-child>td{border-top-width:1px}
+.tbl td.nm{min-width:6.5em}
+.tbl td.num.rec{background:var(--blue2)}
+.tbl td.num .x{min-width:104px}
+.nums{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:224px;margin:0 auto}
+#res>.scroll .tbl td.num,#dir .tbl td.num{width:1%}
+.nums:has(>:nth-child(2)){width:216px}
+.pn{font:400 22px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pn+.pn::before{content:", ";font-weight:400}
+.x{font:700 27px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;min-height:50px;padding:0 14px;background:var(--panel);border:2px solid var(--vio);color:var(--ink)}
+.x:hover{background:var(--vio2)}
+.x.big{font-size:36px;min-height:60px;padding:0 16px;border-color:var(--blue)}
+.x.sel{background:var(--vio);border-color:var(--vio);color:#fff}
+.x.next{border:3px solid var(--blue);box-shadow:0 0 0 3px var(--blue2);color:var(--blue)}
+.x.off{opacity:.45}
+.tag{font-size:14px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--ink);font-weight:700;white-space:nowrap}
+.rot{display:grid;grid-template-columns:repeat(auto-fit,112px);gap:8px;justify-content:center}
+.rot .x{width:112px;margin:0!important}
+.skip{font-size:15px;min-height:38px;margin-top:6px;background:var(--panel);border:1.5px solid var(--blue);color:var(--blue)}
+.mini{display:flex;gap:8px;margin-top:10px}
+.mini input{flex:1}
+#mres{margin-top:10px}
+.empty{padding:18px;border:2px dashed var(--line);border-radius:12px;color:var(--ink);font-weight:400;font-size:17px}
+label{display:block;font-size:16px;color:var(--ink);margin:12px 0 4px;font-weight:700}
+input[type=text]{width:100%;font-size:18px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-height:48px}
+.row2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;font-size:16px;background:var(--panel)}
+.seg button[aria-pressed=true]{background:var(--vio);color:#fff;border-color:var(--vio)}
+.ac{position:relative}
+#acl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;margin:0;padding:6px;list-style:none;background:var(--panel);border:2px solid var(--vio);border-radius:12px;box-shadow:0 10px 24px rgba(40,10,70,.18);max-height:340px;overflow:auto}
+#acl[hidden]{display:none}
+#acl li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:17px}
+#acl li span{font-size:14px;color:var(--ink);white-space:nowrap;font-weight:500}
+#acl li.on,#acl li:hover{background:var(--vio2)}
+input[type=date]{width:100%;font:inherit;font-size:17px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-height:48px}
+.dshow{margin:0;min-height:48px;display:flex;align-items:center;font-size:17px;font-weight:700;color:var(--vio)}
+.preview{margin-top:14px;padding:12px 14px;background:var(--vio2);border-radius:10px;font-size:16px;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.acts .pri{flex:1;font-size:19px;min-height:52px}
+h2{font-size:21px;margin:0 0 4px;color:var(--vio)}
+.loghead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:24px}
+.scroll{overflow-x:auto}
+table.log{width:100%;border-collapse:collapse;font-size:16px;margin-top:8px}
+table.log th,table.log td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.log th{font-size:15px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.log td.d{white-space:nowrap}
+table.log td button{min-height:34px;font-size:14px;padding:0 10px;white-space:nowrap}
+.foot{max-width:1500px;margin:0 auto;padding:4px max(4vw,14px) 28px;font-size:14px;line-height:1.7;color:var(--ink);text-align:center}
+.lbox{width:min(420px,100%)}
+input[type=password]{width:100%;font-size:18px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-height:48px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--vio);color:#fff;padding:12px 18px;border-radius:10px;font-size:17px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.confirm{display:none;margin-top:8px;padding:12px;border:2px solid var(--vio);border-radius:10px;font-size:16px}
+.confirm.on{display:block}
+details{margin-top:22px}
+summary{cursor:pointer;font-weight:700;min-height:36px;font-size:19px;color:var(--vio)}
+details h3{font-size:18px;margin:16px 0 8px;color:var(--vio)}
+kbd{font:14px "Inter Tight",sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 6px;background:var(--panel)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.search>button{display:none}.x.big{font-size:26px}.tbl{font-size:15px}.tbl td.dept{width:6.5em}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+  <div class="ttl">
+    <h1>내선번호 찾기</h1>
+    <p class="sub">성신여자대학교 교환실 02-920-7114</p>
+    <button type="button" id="chg" class="hbtn">내선번호 변경/추가</button>
+  </div>
+  <div class="logowrap">
+    <label class="logo" id="logo"><input type="file" id="logof" accept="image/*"><img id="logoi" alt="로고"><span id="logot">로고·캐릭터<br>이미지 넣기</span></label>
+    <button type="button" id="logox" class="logox">이미지 빼기</button>
+  </div>
+</div></header>
+<div class="modal" id="md" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mdt">
+  <h2 id="mdt">내선번호 변경/추가</h2>
+  <div class="seg tabs" id="mtab">
+    <button type="button" data-v="chg" aria-pressed="true">번호 바꾸기</button>
+    <button type="button" data-v="add" aria-pressed="false">새 번호 추가</button>
+    <button type="button" data-v="ren" aria-pressed="false">부서명 바꾸기</button>
+  </div>
+  <datalist id="depts"></datalist>
+  <section id="pchg">
+    <div class="row2">
+      <div><label for="ch1">원래 내선번호</label><input id="ch1" type="text" inputmode="numeric" placeholder="예: 7027" autocomplete="off"></div>
+      <div><label for="ch2">변경할 내선번호</label><input id="ch2" type="text" inputmode="numeric" placeholder="예: 7030" autocomplete="off"></div>
+    </div>
+    <label for="ch3">부서 (같은 번호를 여러 부서가 쓸 때만 고르세요)</label>
+    <input id="ch3" type="text" list="depts" placeholder="비워두면 이 번호가 쓰인 모든 곳" autocomplete="off">
+    <div class="preview" id="chuse">원래 번호를 넣으면 이 번호가 쓰인 곳이 보여요.</div>
+    <div class="acts"><button type="button" class="pri" id="chgo">바꾸기</button></div>
+  </section>
+  <section id="pren" hidden>
+    <label for="rn1">원래 부서명</label>
+    <input id="rn1" type="text" list="depts" placeholder="예: 경비실" autocomplete="off">
+    <label for="rn2">바꿀 부서명</label>
+    <input id="rn2" type="text" placeholder="예: 보안실" autocomplete="off">
+    <p class="hint">바꾼 뒤에도 원래 부서명으로 검색하면 찾아져요.</p>
+    <div class="acts"><button type="button" class="pri" id="rngo">부서명 바꾸기</button></div>
+  </section>
+  <section id="padd" hidden>
+    <label for="ad1">부서</label>
+    <input id="ad1" type="text" list="depts" placeholder="예: 학사운영팀 (새 부서면 이름을 그대로)" autocomplete="off">
+    <label for="ad2">담당 업무 · 검색 키워드 (쉼표로 구분)</label>
+    <input id="ad2" type="text" placeholder="예: 학위복 대여, 학위복 반납" autocomplete="off">
+    <div class="row2">
+      <div><label for="ad3">내선번호 (여러 개면 쉼표)</label><input id="ad3" type="text" inputmode="numeric" placeholder="예: 7031" autocomplete="off"></div>
+      <div><label for="ad4">메모 (선택)</label><input id="ad4" type="text" placeholder="예: 성신관 1층" autocomplete="off"></div>
+    </div>
+    <div class="acts"><button type="button" class="pri" id="adgo">추가하기</button></div>
+  </section>
+  <h3 class="mh">바꾼 부서명</h3>
+  <div id="rnlist"></div>
+  <h3 class="mh">바꾼 번호</h3>
+  <div id="chlist"></div>
+  <h3 class="mh">추가한 번호</h3>
+  <div id="adlist"></div>
+  <p class="hint">바꾸거나 추가한 번호는 이 PC의 크롬에만 저장돼요. 다른 PC에도 똑같이 하려면 "내역 복사"를 눌러 Claude에게 보내 새 파일을 받으세요.</p>
+  <div class="acts"><button type="button" id="chcopy">내역 복사</button><button type="button" id="chclose">닫기</button></div>
+</div></div>
+<div class="wrap">
+
+  <div class="grid">
+    <section class="card" aria-label="검색">
+      <div class="search">
+        <input id="q" type="text" placeholder="예: 졸업증명서, 학종, 심리학과 휴학" autocomplete="off" aria-label="키워드 검색">
+        <button id="clr" type="button">지우기</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <p class="hint"><kbd>/</kbd> 검색창으로 · <kbd>Enter</kbd> 첫 번째 번호 선택 · <kbd>Esc</kbd> 지우기</p>
+      <div id="res" aria-live="polite"></div>
+      <details>
+        <summary>전체 번호표 보기</summary>
+        <h3>교학팀 학과표</h3>
+        <div id="mt"></div>
+        <h3>부서별 번호</h3>
+        <div id="dir"></div>
+      </details>
+    </section>
+
+    <section class="card" aria-label="통화 기록">
+      <h2>통화 기록하기</h2>
+      <p class="hint">번호를 누르면 부서와 번호가 채워져요. 없는 부서는 직접 써도 돼요.</p>
+      <div class="row2">
+        <div><label for="fdate">일자</label><input id="fdate" type="date"></div>
+        <div><label>&nbsp;</label><p class="dshow" id="dshow"></p></div>
+      </div>
+      <label for="fq">민원 요청내용</label>
+      <div class="ac">
+        <input id="fq" type="text" placeholder="키워드를 치면 비슷한 문의가 떠요. 예: 휴학" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="acl">
+        <ul id="acl" role="listbox" hidden></ul>
+      </div>
+      <div class="row2">
+        <div><label for="fd">부서</label><input id="fd" type="text" placeholder="학사운영팀"></div>
+        <div><label for="fe">내선</label><input id="fe" type="text" inputmode="numeric" placeholder="7027"></div>
+      </div>
+      <label>처리</label>
+      <div class="seg" id="mode">
+        <button type="button" data-v="연결" aria-pressed="true">연결</button>
+        <button type="button" data-v="번호 안내" aria-pressed="false">번호 안내</button>
+        <button type="button" data-v="연결 안됨" aria-pressed="false">연결 안됨</button>
+      </div>
+      <label>비고</label>
+      <div class="seg" id="note">
+        <button type="button" data-v="" aria-pressed="true">없음</button>
+        <button type="button" data-v="점심시간" aria-pressed="false">점심시간</button>
+        <button type="button" data-v="통화중" aria-pressed="false">통화중</button>
+        <button type="button" data-v="부재중" aria-pressed="false">부재중</button>
+      </div>
+      <div class="preview" id="pv"></div>
+      <div class="acts"><button class="pri" id="add" type="button">기록 추가</button></div>
+
+      <div class="loghead">
+        <h2 id="lt">오늘 기록 0건</h2>
+        <div class="acts" style="margin:0">
+          <button id="copy" type="button">구글시트용 복사</button>
+          <button id="wipe" type="button">비우기</button>
+        </div>
+      </div>
+      <div class="confirm" id="cf">오늘 기록을 모두 지울까요? 시트에 붙여넣었는지 먼저 확인해 주세요.
+        <div class="acts"><button id="cfy" type="button">지우기</button><button id="cfn" type="button">취소</button></div>
+      </div>
+      <p class="hint">복사한 뒤 기록 시트의 빈 줄 첫 칸(일자)을 누르고 붙여넣으면 4칸에 나눠 들어가요. 기록은 이 브라우저에만 저장되니 퇴근 전에 꼭 붙여넣으세요.</p>
+      <div class="scroll"><table class="log"><thead><tr><th>일자</th><th>민원 요청내용</th><th>담당자 처리내용</th><th>비고</th><th></th></tr></thead><tbody id="log"></tbody></table></div>
+    </section>
+  </div>
+</div>
+<footer class="foot">
+  <b>내선번호 찾기 v1.0.0</b><br>
+  Developed by <b>김수민</b> (성신여자대학교 IT운영팀 행정인턴)<br>
+  Initial Release · November 2026 · 교환실 업무 지원용 프로그램
+</footer>
+<div class="modal" id="lk" hidden><div class="mbox lbox" role="dialog" aria-modal="true" aria-labelledby="lkt">
+  <h2 id="lkt">관리자 확인</h2>
+  <p class="hint" id="lkmsg">번호를 바꾸거나 추가하려면 관리자 비밀번호가 필요해요.</p>
+  <label for="lk1" id="lk1l">비밀번호</label><input id="lk1" type="password" autocomplete="off">
+  <div id="lk2w" hidden><label for="lk2">비밀번호 한 번 더</label><input id="lk2" type="password" autocomplete="off"></div>
+  <div class="acts"><button type="button" class="pri" id="lkgo">확인</button><button type="button" id="lkno">취소</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// 공식 전화번호 목록 (교환실 게시물 사진 기준, 2026.11)
+// DIR: [부서, 업무 키워드, 내선들, 위치/메모]
+const DIR0 = [
+["대외협력홍보팀","팀장","7735","행정관 101"],
+["대외협력홍보팀","언론, 광고홍보, 제작단(학생) 운영","7033",""],
+["대외협력홍보팀","디자인, UI, 기념품","7377",""],
+["대외협력홍보팀","SNS, 유튜브, 학생홍보대사(포러스)","7088",""],
+["대외협력홍보팀","발전기금","7471",""],
+["대외협력홍보팀","캠퍼스투어","7735",""],
+["국제교육원","팀장","7300","수정관 301"],
+["국제교육원","외국어특강","7784",""],
+["국제교육원","외국인학생유치","7401",""],
+["국제교육원","한국어학당 학사, 외국어학당, 교무","7402",""],
+["국제교육원","한국어학당 학생 선발, 지도","7237",""],
+["국제교육원","일반상담, 토익","7788",""],
+["교수학습지원팀","팀장","7256","성신관 610, 614"],
+["교수학습지원팀","교육지원 연구","7358",""],
+["교수학습지원팀","이러닝","7772~4",""],
+["교수학습지원팀","교육시스템(LMS, 코스모스), 스튜디오","7773",""],
+["교수학습지원팀","교육매체, 강의실지원(일반)","7815",""],
+["교수학습지원팀","교육매체, 강의실지원(특수)","7842",""],
+["교수학습지원팀","기자재대여, 빔프로젝트","7776","미컴·산디는 교학팀으로"],
+["교수학습지원팀","K-MOOC 개발","7861",""],
+["교수학습지원팀","K-MOOC 강좌","7863",""],
+["교수학습지원팀","학점은행","7846, 7795",""],
+["교수학습지원팀","일반 문의","7947",""],
+["국제교류지원팀","팀장","7933","성신관 100"],
+["국제교류지원팀","외국인입시, 외국인 입학","7994",""],
+["국제교류지원팀","단기연수(하계, 동계)","7301",""],
+["국제교류지원팀","외국인학생 생활, 진로 지원","7753",""],
+["국제교류지원팀","유학생 유치, 학업지원(등록, 학적)","7789",""],
+["국제교류지원팀","중화권, 중국 유학생","7405",""],
+["국제교류지원팀","일어권, 일본 유학생","7573",""],
+["국제교류지원팀","베트남 유학생","7757",""],
+["국제교류지원팀","몽골 유학생","7784","메모지 기준"],
+["국제교류지원팀","외국인 기숙사관리","7359",""],
+["국제교류지원팀","일반상담","7404",""],
+["국제교류지원팀","국제학부(창의융합대학) 학사","7937",""],
+["대학원교학팀","팀장","7057","성신관 810"],
+["대학원교학팀","대학원 입학, 학과개편, 학적","7059",""],
+["대학원교학팀","대학원 수업, 수강, 장학, 등록, 교육과정","7064",""],
+["대학원교학팀","대학원 학점교류, 성적, 교직","7061",""],
+["대학원교학팀","대학원 외국인지원, OT, 장소사용","7065",""],
+["대학원교학팀","대학원 예산, 외국인입학","7058",""],
+["대학원교학팀","대학원 논문, 졸업","7060",""],
+["대학원교학팀","대학원 교학일반","7087",""],
+["교무지원팀","팀장","7023","행정관 403"],
+["교무지원팀","승진, 휴직·복직(전임교원)","7917",""],
+["교무지원팀","재임용, 연구년, 포상(전임)","7768",""],
+["교무지원팀","전임교원 임용, 보직","7025",""],
+["교무지원팀","강사임용, 강사 채용, 강사 퇴직금","7026",""],
+["교무지원팀","교원임용(비전임, 외국인)","7934",""],
+["평생교육원","팀장","7569","국제교육관 305 (위치 바뀜 메모 있음)"],
+["평생교육원","전문교육, 회계","7412",""],
+["평생교육원","학점은행제","7411",""],
+["평생교육원","홍보, 바우처","7444",""],
+["평생교육원","사회복지현장실습, 관학","7541",""],
+["평생교육원","일반 문의","7766",""],
+["현장실습운영팀","팀장","7189","수정관 202-3"],
+["현장실습운영팀","글로벌 인턴십, 정보공시, 국고사업","7979",""],
+["현장실습운영팀","현장실습(기업관리)","7142",""],
+["현장실습운영팀","현장실습(학생관리), 기업탐방","7838",""],
+["학사운영팀","팀장","7021","성신관 1층"],
+["학사운영팀","교직, 교육실습, 심폐소생술","7730",""],
+["학사운영팀","학적, 전과, 재입학, 미등록 제적","7019",""],
+["학사운영팀","수업, 전공 교육, 수강신청, 철회, 트랙, 신입생 수강신청","7018",""],
+["학사운영팀","수업, 교원시수, 수강신청, 신입생 수강신청","7844",""],
+["학사운영팀","성적, 부복수, 연계, 계절학기, 학점인정, 이수구분변경","7066",""],
+["학사운영팀","졸업업무, 졸업유예","7020","졸업유예는 교학팀 X, 학사운영팀"],
+["학사운영팀","학점교류, 사이버대학(KCU, OCU), 강의실관리","7022",""],
+["학사운영팀","제증명, 졸업증명서, 성적증명서, 재학증명서, 학력조회, 입학식, 학위수여식, 학위복","7027","학생 증명서"],
+["학생지원팀","팀장","7010","성신관 1층"],
+["학생지원팀","학생회, 학생행사, 학생보험, 신입생OT","7811",""],
+["학생지원팀","후생복지, 복지시설, 동아리, 난향원, 학생회관(세미나실), 천원의 아침밥","7975",""],
+["학생지원팀","봉사(교육, 사회, 단기, 해외), 학생증","7495",""],
+["학생지원팀","분실물, 장애학생, 우편물, 학과봉사, 사물함","7013",""],
+["학생지원팀","민원(수정): 홍보, 전단지, 대자보, 행사, 자판기 고장, 입학키트, 길찾기","7011, 7919",""],
+["학생지원팀","운정 민원","7864","운정"],
+["학생지원팀","교내 장학, 교외 장학, 장학금","7012",""],
+["학생지원팀","국가장학금, 학자금대출","7014",""],
+["학생지원팀","행정인턴십, 국가근로, 인턴십A장학","7015",""],
+["인사총무팀","팀장","7039","행정관 302"],
+["인사총무팀","인사(정규직), 직원교육, 상조회","7040",""],
+["인사총무팀","인사(계약직), 복지, 총무","7042",""],
+["인사총무팀","차량, 운행, 우편(등기, 행낭), 셔틀버스, 대외공문, 민방위훈련통지서","7044",""],
+["인사총무팀","구매, 보안, 주차","7079",""],
+["인사총무팀","입찰, 계약, 개인정보보호, 교육부인증서","7080",""],
+["인사총무팀","휘트니스, 성신미디어","7071",""],
+["인사총무팀","4대보험, 경조사, 사학연금, 교직원복지, 교강사 증명서","7879","교·강사 증명서"],
+["통합우편센터","우편물, 택배(수정)","7988","수정관 1층"],
+["통합우편센터","우편물, 택배(운정)","7885","운정 B115"],
+["복지시설","교직원식당","7430",""],
+["복지시설","난향관 식당","7393",""],
+["복지시설","운정 식당","2638","운정"],
+["복지시설","편의점(수정, 운정)","070-4779-2727","외부번호"],
+["복지시설","블루포트 카페(수정)","070-5180-0222","외부번호"],
+["복지시설","블루포트 카페(운정)","2644","운정"],
+["복지시설","기념품샵(수정)","7489",""],
+["복지시설","기념품 아트샵(운정)","2652","운정"],
+["복지시설","베이커리 CLUB 1847(수정)","6229-9063","외부번호"],
+["복지시설","베이커리 더베이크(운정)","980-3060","외부번호"],
+["복지시설","버거ING","7989",""],
+["복지시설","Mari 꽃집","7930",""],
+["복지시설","복사실(수정)","7497",""],
+["복지시설","복사실(운정)","2637","운정"],
+["복지시설","수하루 카페딕셔너리","7493",""],
+["복지시설","휘트니스센터(수정)","2288, 2289",""],
+["입학관리실","팀장","7700","행정관 104"],
+["입학관리실","대표번호","2000",""],
+["재무회계팀","팀장","7043","행정관 102"],
+["재무회계팀","수입, 등록금, 부가가치세, 졸업유예(0원 신청)","7046",""],
+["재무회계팀","급여, 연말정산, 상조회, 원천징수, 계약직 퇴직금","7045",""],
+["재무회계팀","지출","7047",""],
+["재무회계팀","회계결산","7499",""],
+["재무회계팀","자금관리, 법인카드","7415",""],
+["건축시설팀","팀장","7054","행정관 103"],
+["건축시설팀","냉난방, 설비","7829",""],
+["건축시설팀","전기, 소방, 승강기, 엘리베이터","7053",""],
+["건축시설팀","영선, 건축(새로 짓거나 수리)","7035",""],
+["건축시설팀","공간, 방역, 장소사용, 소강당, 회의실","7051",""],
+["건축시설팀","자산, 비품, 미화","7414",""],
+["건축시설팀","미화 소장","2261",""],
+["건축시설팀","외부대관(수캠, 운캠), 강당 대관, 강의실 대관","7867",""],
+["IT운영팀","팀장","7331","수정관 218"],
+["IT운영팀","성신포탈, 포털 로그인","7649",""],
+["IT운영팀","IP관리, 와이파이","7561",""],
+["IT운영팀","교육지원, SW대여, MS오피스","7466",""],
+["IT운영팀","G메일, 시스템, 인프라, 정보보안","7514",""],
+["IT운영팀","인프라, 정보보안","7348",""],
+["IT운영팀","모바일 신분증","7355, 7749",""],
+["IT운영팀","홈페이지","7334",""],
+["IT운영팀","PC수리센터, 실습실관리(수정)","7445",""],
+["IT운영팀","PC수리센터, 실습실관리(운정)","7926","운정"],
+["IT운영팀","IT 민원","7749",""],
+["IT운영팀","어도비","7544","손글씨 메모 기준"],
+["영상기획팀","카피킬러","7739","손글씨 메모 기준"],
+["건설TFT(개발사업)","팀장","7034",""],
+["건설TFT(개발사업)","개발사업 건축","7052",""],
+["건설TFT(개발사업)","개발설비, 과학관 민원","7036",""],
+["건설TFT(개발사업)","개발사업 전기, 통신, 소방","7055",""],
+["주차관리실","주차, 주차권, 주차 등록(수정)","2107","수정관 208"],
+["주차관리실","주차(운정)","2620","운정 A동 지하 351"],
+["청년고용거버넌스팀","팀장","7115","수정관 1층"],
+["청년고용거버넌스팀","대학일자리플러스, 취업","7119, 7976",""],
+["청년고용거버넌스팀","취업기초심리상담","7162",""],
+["청년고용거버넌스팀","취업컨설턴트","7945, 7966",""],
+["청년고용거버넌스팀","취업상담","7946, 7953, 7954, 7113",""],
+["청년고용거버넌스팀","업무지원, 정장 대여(수캠)","7016",""],
+["청년고용거버넌스팀","업무지원, 정장 대여(운캠)","2710","운정"],
+["인재개발팀","팀장","7111","수정관 1층"],
+["인재개발팀","취업의뢰(기업에서), 통합고시실","7009",""],
+["인재개발팀","취업교육프로그램","7993",""],
+["인재개발팀","취업교과, 진로종합시스템","7140",""],
+["인재개발팀","취업증명서","7960, 7140",""],
+["인재개발팀","홍보업무, S-Shiny(취업프로그램)","7118",""],
+["학생생활상담소","상담(수정, 난향관 501호)","7311",""],
+["학생생활상담소","폭력 상담, 학폭","7878",""],
+["학생생활상담소","상담(운정, P동 906호)","7171","운정"],
+["SWANS센터","총괄","7720","운정 C동 513"],
+["SWANS센터","관리, 운영","2670","운정"],
+["장소사용문의","외부장소대관(통합지원팀)","7867",""],
+["장소사용문의","강의실에서 촬영(과제)","교학팀","학과 소속 교학팀으로"],
+["장소사용문의","일반강의실 관리(학사운영팀)","7022",""],
+["장소사용문의","대학원 장소사용","7065",""],
+["장소사용문의","체육관련시설(3교학팀 스포츠레저학과)","7166",""],
+["장소사용문의","소강당, 회의실(건축시설)","7051",""],
+["운정통합지원팀","팀장","7869","운정 B동 105"],
+["운정통합지원팀","건축, 보안, 주차, 사인물, 승강기(운정)","7866","운정"],
+["운정통합지원팀","장소 대관(교내·외), 강당, 수업 지원(운정)","7867","운정"],
+["운정통합지원팀","설비, 소방, 전기, 미화, 학생 지원, 일반행정(운정)","7865","운정"],
+["운정통합지원팀","연구실 안전, LMO(유전자변형생물체)","7868","운정"],
+["운정통합지원팀","PC수리, 전산실습실, 교육용 S/W 대여(운정)","7926","운정"],
+["운정통합지원팀","통합우편센터 관리(운정)","7885","운정"],
+["경비실","정문","7378",""],
+["경비실","중문","7380",""],
+["경비실","후문","7379",""],
+["종합상황실","종합상황실(수캠), 강의실 문 열기, 차량 통행","2171~3",""],
+["종합상황실","종합상황실(운캠)","2600","운정"],
+["총장비서실","총장 비서실","7002, 7003","행정관 201-2"],
+["총장비서실","이사장실","7250",""],
+["도서관","팀장","7318","운정관 102"],
+["도서관","전산관리, dCollection","7423",""],
+["도서관","열람실, 타대학자료대출","7391",""],
+["도서관","대출, 반납(수캠)","7315",""],
+["도서관","대출, 반납(운캠)","7109","운정"],
+["박물관","팀장","7325","행정관 303"],
+["박물관","중앙박물관(수정)","7903","행정관 3층"],
+["박물관","성신역사관(수정)","7715","성신관 4층"],
+["박물관","복식박물관(운정)","2657","운정 A동 지하1층"],
+["박물관","자연사박물관(운정)","7890, 2659","운정 A동 지하1층"],
+["기숙사","성미관 운영실","02-6077-3401~2","외부번호"],
+["기숙사","성미료","7344",""],
+["기숙사","외국인 기숙사 관리, 생활 상담","7359",""],
+["학생군사교육단","행정실장, 학군단, ROTC","2181","프라임관 202"],
+["학생군사교육단","군사학 교수","2185~6",""],
+["총동창회","총동창회, 동문","7382",""],
+["총학생회","총학생회","7347",""],
+["건강관리센터","건강관리센터, 보건(수정)","7341~2","행정관 301"],
+["건강관리센터","건강관리센터, 보건(운정)","2641","운정"],
+["BrickwallSound","BrickwallSound","2618","운캠 P동 지하 301호"],
+["창의융합교학팀","교양 수업, 교양 수강신청","7150, 7226, 7228","성신관 1층"],
+["창의융합교학팀","교양 비교과(학점 불인정)","7227, 7150",""],
+["창의융합교학팀","교양 행정","7149, 7150",""]
+];
+
+// 교학팀 학과표: [학과 이름들, 교학팀, 학사, 교육, 행정, 캠퍼스, 메모]
+const MAJORS0 = [
+[["인문과학대학장실","인문대"],"제1교학팀","7090","7213","7213","수정",""],
+[["국어국문","국문"],"제1교학팀","7090","7855","7855","수정",""],
+[["영어영문","영문"],"제1교학팀","7090","7213","7213","수정",""],
+[["독일어문","독문","독어"],"제1교학팀","7090","2264","2264","수정",""],
+[["프랑스어문","불문","불어"],"제1교학팀","7090","7077","7077","수정",""],
+[["일본어문","일문","일어"],"제1교학팀","7632","7210","7210","수정",""],
+[["중국어문","중문","중어"],"제1교학팀","7230","7210","7210","수정",""],
+[["사학"],"제1교학팀","7632","7077","7077","수정",""],
+[["사범대학장실","사범대"],"제1교학팀","7230","2264","2264","수정",""],
+[["교육학"],"제1교학팀","7230","7213","7213","수정",""],
+[["사회교육"],"제1교학팀","7230","7855","7855","수정",""],
+[["윤리교육"],"제1교학팀","7230","2264","2264","수정",""],
+[["한문교육"],"제1교학팀","7090","7210","7210","수정",""],
+[["유아교육"],"제1교학팀","7210","7077","7077","수정",""],
+[["사회과학대학장실","사회대"],"제2교학팀","","7122","7122","수정",""],
+[["정치외교","정외"],"제2교학팀","7880","7127","7127","수정",""],
+[["심리학","심리"],"제2교학팀","7206","7137","7137","수정",""],
+[["지리학","지리"],"제2교학팀","7880","7132","7132","수정",""],
+[["경제학","경제"],"제2교학팀","7207","7127","7127","수정",""],
+[["미디어커뮤니케이션","미컴"],"제2교학팀","7880","7132","7132","수정",""],
+[["경영학","경영학부","경영"],"제2교학팀","7207","7122","7122","수정",""],
+[["글로벌비즈니스","글비"],"제2교학팀","7207","7122","7122","수정",""],
+[["법과대학장실","법대"],"제2교학팀","","7137","7137","수정",""],
+[["법학","법학부","지식산업법학"],"제2교학팀","7206","7137","7137","수정",""],
+[["자연과학대학장실","자연대"],"제3교학팀","7938","7159","7175","수정",""],
+[["수학"],"제3교학팀","7938","7159","7175","수정",""],
+[["통계학","통계"],"제3교학팀","7938","7159","7175","수정",""],
+[["수리통계데이터사이언스","수통데","데이터사이언스"],"제3교학팀","7938","7159","7175","수정",""],
+[["IT융합대학장실"],"제3교학팀","7938","7159","7175","수정",""],
+[["서비스디자인공학","서비스디자인","서디공"],"제3교학팀","7931","7166","7175","수정",""],
+[["융합보안공학","융합보안","융보공"],"제3교학팀","7938","7159","7175","수정",""],
+[["컴퓨터공학","컴퓨터","컴공"],"제3교학팀","7151","7159","7654","수정",""],
+[["정보시스템공학","정보시스템"],"제3교학팀","7151","7166","7654","수정",""],
+[["AI융합학부","AI융합","에이아이"],"제3교학팀","7151","7166","7654","수정",""],
+[["스포츠레저"],"제3교학팀","7931","7166","7654","수정",""],
+[["운동재활복지"],"제3교학팀","7931","7166","7654","수정",""],
+[["스포츠과학부","스포츠과학"],"제3교학팀","7931","7166","7654","수정",""],
+[["미술대학장실","미대"],"제4교학팀","7242","7269","7248","수정",""],
+[["동양화"],"제4교학팀","7242","7269","7248","수정",""],
+[["서양화"],"제4교학팀","7242","7269","7248","수정",""],
+[["조소"],"제4교학팀","7242","7269","7248","수정",""],
+[["공예"],"제4교학팀","7259","7269","7248","수정",""],
+[["산업디자인","산디"],"제4교학팀","7259","7269","7248","수정",""],
+[["음악대학장실","음대"],"제4교학팀","","7278","7291","수정",""],
+[["성악"],"제4교학팀","7259","7278","7291","수정",""],
+[["기악","피아노","관현악"],"제4교학팀","7284","7278","7291","수정","부재 시 7259"],
+[["작곡"],"제4교학팀","7284","7278","7291","수정","부재 시 7259"],
+[["국제학부"],"국제교류지원팀","7937","7937","7937","수정","창의융합대학"],
+[["창의융합학부","창의융합"],"창의융합교학팀","2222","7225","7149","수정","학부 번호 7224·7149도 있음"],
+[["사회복지"],"제5교학팀","2608","7718","7169","운정",""],
+[["화학"],"제5교학팀","7705","7922","7169","운정",""],
+[["화학에너지융합학부","화학에너지"],"제5교학팀","7705","7922","7169","운정",""],
+[["바이오헬스융합학부","바이오헬스"],"제5교학팀","2608","7718","7169","운정",""],
+[["식품영양","식영"],"제5교학팀","2608","7718","7169","운정",""],
+[["공과대학장실","지식서비스공과대학장실","공대"],"제5교학팀","2609","7164","2697","운정",""],
+[["청정신소재","청정융합에너지"],"제5교학팀","2609","7164","2697","운정",""],
+[["바이오식품공학","바이오식품"],"제5교학팀","2608","7718","2697","운정",""],
+[["바이오생명공학","바이오생명"],"제5교학팀","2609","7164","2697","운정",""],
+[["바이오신약의과학부","바이오신약","글로벌의과"],"제5교학팀","2609","7164","2697","운정",""],
+[["간호대학장실","간호"],"제5교학팀","7705","7922","7169","운정",""],
+[["문화예술경영","문예경"],"제6교학팀","7830","7825","7825","운정",""],
+[["미디어영상연기","미영연"],"제6교학팀","7195","7835","7835","운정",""],
+[["현대실용음악","실용음악"],"제6교학팀","2730","2730","2730","운정",""],
+[["무용예술","무용"],"제6교학팀","7820","7845","7845","운정",""],
+[["생활산업대학장실","뷰티생활산업국제대학장실"],"제6교학팀","7195","7825","7825","운정",""],
+[["의류산업","의류"],"제6교학팀","7195","7835","7835","운정",""],
+[["소비자산업","소비자생활문화산업","소비자"],"제6교학팀","7830","7845","7845","운정",""],
+[["뷰티산업","뷰티"],"제6교학팀","7820","7840","7840","운정",""]
+];
+const TEAM_MAIN0 = {"제1교학팀":"7850","제2교학팀":"7852","제3교학팀":"7853","제4교학팀":"7854","제5교학팀":"7200","제6교학팀":"7205"};
+
+// 지난 운영일지에서 뽑은 [문의, 부서, 내선, 빈도] — 검색 결과 순서 정렬에만 쓰고 화면에는 보여주지 않음
+const BASE0 = [["졸업증명서 발급 문의","학사운영팀","7027",13],["편입 문의","입학관리실","7708",6],["주차 문의","주차관리실","2107",6],["수시 문의(학종)","입학관리실","2205",5],["등록금 문의","재무회계팀","7046",4],["증명서 관련 문의","학사운영팀","7027",4],["수시 발표 문의","입학관리실","2211",4],["수시 문의(재외국민)","입학관리실","7708",4],["국가장학금 문의","장학팀","7014",4],["실기 시험 후 분실물 문의","입학관리실","7701",3],["수시 문의(학종)","입학관리실","2206",3],["수시 문의(학종)","입학관리실","2208",3],["성적증명서 발급 문의","학사운영팀","7027",3],["학생증 관련 문의","학생지원팀","7495",3],["입학처 연결 문의","입학관리실","2205",3],["경력증명서 발급 문의","학사운영팀","7027",3],["국가장학금 문의","학생지원팀","7014",3],["재입학 문의","학사운영팀","7019",3],["정시 문의","입학관리실","7701",2],["대학원 교학팀 연결 문의","대학원교학팀","7087",2],["주차권 문의","주차관리실","2107",2],["주차 관련 문의","주차관리실","2107",2],["주차관리실 연결 요청(수정)","주차관리실","2107",2],["홍보팀 연결 문의","대외협력홍보팀","7033",2],["계절학기 문의","학사운영팀","7066",2],["졸업증명서 관련 문의","학사운영팀","7027",2],["수시 발표 문의","입학관리실","2206",2],["수시 발표 문의","입학관리실","2207",2],["수시 발표 문의","입학관리실","2213",2],["수시 발표 문의","입학관리실","2208",2],["강의실 문 열어달라고 문의","종합상황실","2171",2],["기악과 연결 문의","제4교학팀","7259",2],["증명서 발급 문의","학사운영팀","7027",2],["교원자격증 발급 문의","학사운영팀","7027",2],["입학처 연결 문의","입학관리실","7712",2],["실기전형 문의","입학관리실","7701",2],["영문 성적증명서 발급 문의","학사운영팀","7027",2],["전과 관련 문의","학사운영팀","7019",2],["학생지원팀 내선 연결 요청","학생지원팀","7011",2],["졸업생 학점 조회 문의","학사운영팀","7066",2],["수시 문의(학종)","입학관리실","2207",2],["복수전공 문의","학사운영팀","7066",2],["수시 문의(외국인)","국제교류지원팀","7994",2],["PC수리 문의","IT운영팀","7445",2],["미컴학과 연결 요청","제2교학팀","7880",1],["의류학과 학사 문의","제6교학팀","7195",1],["학생회관 대관에 관한 문의(심리)","제2교학팀","7206",1],["교내 차량 통행 문의","종합상황실","7172",1],["문화예술경영학과 메일 문의","제6교학팀","7830",1],["학종 관련 문의","입학관리실","2205",1],["주차 등록 문의(수정)","주차관리실","2107",1],["정치외교학과 휴학 문의","제2교학팀","7880",1],["학사운영팀 교과 연결 문의","학사운영팀","7018",1],["편입 관련 문의","입학관리실","7708",1],["졸업생 증명서 문의","학사운영팀","7027",1],["3교학팀 연결 요청","제3교학팀","7151",1],["소비자학과 등록금 문의","제6교학팀","7845",1],["교직원 원천징수 관련 문의","재무회계팀","7045",1],["외국인 학생 학적 문의","국제교류지원팀","7789",1],["유튜브 촬영 문의","학생지원팀","7011",1],["강사 채용에 관한 문의","교무지원팀","7026",1],["국가장학금 관련 문의","장학팀","7014",1],["장학금 관련 문의","학생지원팀","7015",1],["학생지원팀 연결 문의","학생지원팀","7811",1],["교무지원팀 연결 문의","교무지원팀","7026",1],["교양 수업 교수님 연락처 문의","교양교학팀","7150",1],["심리학과 내선 연결 요청","제2교학팀","7206",1],["무용과 교수님 연락처 요청 문의","제6교학팀","7820",1],["수시 응시료 환불 문의","입학관리실","2213",1],["홍보팀 연결 문의","학생지원팀","7011",1],["ai 융합학부 교학팀 내선 연결 요청","제3교학팀","7151",1],["단기연수 문의","국제교류지원팀","",1],["IT시스템 관련 문의","IT운영팀","7514",1],["법학부 복학 관련 문의","제2교학팀","7206",1],["학위복 대여 문의","학사운영팀","7027",1],["포탈 로그인 관련 문의","IT운영팀","7649",1],["학교 행사 관련 문의","학생지원팀","7011",1],["강의실 관련 문의","학사운영팀","7022",1],["졸업생 학적 문의","학사운영팀","7019",1],["수시 합격생 관련 문의","입학관리실","2211",1],["졸업유예 문의","학사운영팀","7020",1],["유고결석 문의","제5교학팀","7705",1],["분실물 관련 문의","학생지원팀","7013",1],["대강당 대관 문의","통합지원팀","7867",1],["홍보 관련 문의","학생지원팀","7011",1],["법학과 시험장 문의","제2교학팀","7206",1],["입학처 연결 문의","입학관리실","2206",1],["입찰 문의(청소업체)","인사총무팀","7080",1],["유고결석 문의(동양화)","제4교학팀","7242",1],["전산 관련학과 증명서 문의(융합보안)","제3교학팀","7938",1],["증명서 문의","학사운영팀","7027",1],["실기시험 발표 문의","입학관리실","7701",1],["장학금 문의","학생지원팀","7012",1],["조소과 졸전 문의","제4교학팀","7248",1],["자산 관련 문의","인사총무팀","7080",1],["무용실 대관 문의","제6교학팀","7820",1],["기악과 졸업연주회 문의","제4교학팀","7291",1],["서경덕 교수님 수업 수강 문의","교양교학팀","7228",1],["토탈 로그인 문의","IT운영팀","7649",1],["기념품샵 연결 요청","기념품샵","7489",1],["성악과 교학팀 연결 요청","제4교학팀","7259",1],["교무지원팀 내선 연결 요청","교무지원팀","7917",1],["총무처 연결 요청","인사총무팀","7112",1],["홍보팀 연결 문의","대외협력홍보팀","7735",1],["장학금 관련 문의","학생지원팀","7014",1],["복학 관련 문의","제4교학팀","7259",1],["성북구 결핵 관련 문의","건강관리센터","7341",1],["재학 여부 문의","제5교학팀","2609",1],["학력조회 문의","학사운영팀","7027",1],["수시관련 문의","입학관리실","2208",1],["대학원 입학처 문의","대학원교학팀","7058",1],["강의실 대관 문의","통합지원팀","7867",1],["취업 관련 문의","대학일자리플러스","7119",1],["외부 대관 문의","통합지원팀","7867",1],["직원 확인 문의","학사운영팀","7040",1],["학위수여식 날짜 문의","학사운영팀","7027",1],["청강 관련 문의","학사운영팀","7018",1],["교내식당 외부인 식사 가능 여부 문의","교내식당","7430",1],["입학 졸업년도 확인 문의","학사운영팀","7019",1],["컴공과 연결 문의","제3교학팀","7151",1],["피아노과 연결 문의","제4교학팀","7254",1],["수시 문의(학종)","입학관리실","2211",1],["교육실습 연결 문의","학사운영팀","7730",1],["학점교류 관련 문의","학사운영팀","7066",1],["음악과 연결 문의","제4교학팀","7254",1],["수시 발표 문의","입학관리실","2215",1],["수시 발표 문의","입학관리실","2205",1],["수시 불합격 원인 문의","입학관리실","2206",1],["성악과 연결 문의","제4교학팀","7259",1],["서디공 출결 관련 문의","제3교학팀","7931",1],["재외국민 전형 문의","입학관리실","7708",1],["개명 학적 변경 관련 문의","학사운영팀","7019",1],["신입생 입학 오티 관련 문의","입학관리실","2213",1],["온라인 교육 담당 문의","교수학습지원팀","7861",1],["수시 관련 문의","입학관리실","7703",1],["국교팀 연결 요청","국제교류지원팀","7404",1],["교원자격증 발급 문의","인사총무팀","7080",1],["에어컨 관련 문의","건축시설팀","7829",1],["체육관 사용 문의(서양화)","제4교학팀","7242",1],["수시 예비합격자 문의","입학관리실","2215",1],["음악관 사용 문의(작곡)","제4교학팀","7284",1],["바이오식품공학과 학사 관련 문의","제5교학팀","2608",1],["대관 문의","제2교학팀","7206",1],["강의실 대관 문의","학사운영팀","7022",1],["실기 전형 문의","입학관리실","7701",1],["외부 업체 인사총무팀 연결 요청","인사총무팀","7080",1],["기숙사 매트리스 구매 담당 문의","인사총무팀","7079",1],["응시확인서 발급 문의","입학관리실","7703",1],["바이오 인증 담당 문의","인사총무팀","7071",1],["구직 관련 문의","청년고용 거버넌스팀","7119",1],["수시 문의(교과)","입학관리실","7701",1],["수강신청 문의","학사운영팀","7018",1],["초과학기 문의","학사운영팀","7066",1],["학생회 연결 문의","총학생회","7347",1],["장소대관 관련 문의","장소사용문의팀","7867",1],["로그인 문의","IT운영팀","7649",1],["총무과 연결 문의","인사총무팀","7042",1],["플랜카드 민원","학생지원팀","7011",1],["유고결석(심리)","제2교학팀","7206",1],["무용예술학과 행사 문의","제6교학팀","7820",1],["등록금 환불 문의","재무회계팀","7046",1],["수시 문의(학종)","입학관리실","7713",1],["무용과 연결 문의","제6교학팀","7820",1],["장학금 비수혜증명서 관련 문의","장학팀","7012",1],["졸업식 날짜 문의","학사운영팀","7027",1],["홍보 게시물 확인 요청","학생지원팀","7011",1],["바생공 휴복학 관련 문의","제5교학팀","2609",1],["교양 교수님 안옴 문의","학사운영팀","7844",1],["중문과 유고결석 문의","제1교학팀","7230",1],["홍보게시물 관련 문의","학생지원팀","7011",1],["졸업생 개명 문의","학사운영팀","7019",1],["출석 관련 문의(수학)","제3교학팀","7938",1],["등록금 관련 문의","재무회계팀","7046",1],["졸업 날짜 문의","학사운영팀","7027",1],["포스터 부착 관련 박물관 주소 문의","학생지원팀","7011",1],["수시 면접 장소 문의(학종)","입학관리실","2205",1],["난방 문의","건축시설팀","7829",1],["면접 시험시 주차 문의","주차관리실","2107",1],["학생 가방 보관(합정역) 문의","학생지원팀","7011",1],["정치외교학과 연결 문의","제2교학팀","7880",1],["음악관 난방 문의","건축시설팀","7829",1],["졸업 날짜 문의","제5교학팀","7705",1],["주차 관련 문의(수정)","주차관리실","2107",1],["논술 전형 문의","입학관리실","7702",1],["재정 관련 부서 연결 요청","재무회계팀","7046",1],["교수학습지원팀 문의","교수학습지원팀","7947",1],["졸업증명서 문의","학사운영팀","7027",1],["외국인 재학생 농구에 관한 문의","국제교류지원팀","7404",1],["유고결석 문의","제2교학팀","7207",1],["기숙사 관련 문의","기숙사팀","6077",1],["기숙사 관련 문의","기숙사팀","3401",1],["장소 대여 문의","장소사용문의팀","7867",1],["졸업유예 문의","재무회계팀","7046",1],["기숙사 벌점 문의","기숙사팀","7359",1],["성적증명서 관련 문의","학사운영팀","7027",1],["대학원 입학 문의","대학원교학팀","7059",1],["미디어영상연기학과 연결 문의","제6교학팀","7195",1],["대관 문의","통합지원팀","7867",1],["교수님 연결 문의(문화예술 경영)","제6교학팀","7830",1],["음악과 204호 히터 안됨 문의","건축시설팀","7829",1],["심리학과 교학팀 연결 요청","제1교학팀","7206",1],["유교과 유고결석 문의","제1교학팀","7210",1],["평생교육원 문의","평생교육원","7766",1],["입학처 연결 문의","입학관리실","2211",1],["자퇴 문의","제1교학팀","7632",1],["휴학 문의","제1교학팀","7090",1],["홍보 문의","학생지원팀","7011",1],["입학처 연결 문의","입학관리실","2213",1],["제적 문의","제1교학팀","7090",1],["운캠 통합지원팀 내선 연결 요청","운정통합지원팀","7865",1],["등록금 분할 납부 문의","재무회계팀","7046",1],["장애학생 지원 문의","학생지원팀","7013",1],["재학생 소재 문의(통계)","제3교학팀","7938",1],["뷰티산업학과 연결 문의","제6교학팀","7820",1],["컴퓨터공학과 연결 문의","제3교학팀","7151",1],["통계학과 연결 문의","제3교학팀","7938",1],["응시료 환불 문의","입학관리실","2213",1],["응시료 환불 문의","입학관리실","2215",1],["출결 문의","제3교학팀","7151",1],["졸업 학점 문의","제1교학팀","7880",1],["수시 문의(학종)","입학관리실","2213",1],["우편 수령 문의 for인재개발팀","인재개발팀","7118",1],["와이파이 연결 문의","IT운영팀","7561",1],["수시 문의(학종)","입학관리실","2215",1],["개인정보 관련 담당 문의","IT운영팀","7514",1],["수시 문의(실기)","입학관리실","7701",1],["포털 로그인 관련 문의","IT운영팀","7649",1],["교원자격증 재발급 문의","학사운영팀","7027",1],["미등록제적 관련 문의","학사운영팀","7019",1],["구직 문의","대학일자리플러스","7946",1],["성신여대 방문 문의","학생지원팀","7011",1],["졸업 관련 문의","학사운영팀","7022",1],["보험 이중 관련 문의","인사총무팀","7879",1],["보험 이중 관련 문의","인사총무팀","7042",1],["김세준 교수님 연결 문의","제2교학팀","7206",1],["홍보물 부착 문의","학생지원팀","7011",1],["교원자격증 문의","인사총무팀","7879",1],["분실물 문의","학생지원팀","7013",1]];
+
+const ROT0 = { "학종": ["2205","2206","2207","2208","2211","2212"], "논술": ["2204","7702"] };
+const ALIAS = {"졸증":["졸업증명서"],"국장":["국가장학"],"성적표":["성적증명서"],"학생부종합":["학종"],"포털":["포탈","포털"],"포탈":["포탈","포털"],"로그인":["포탈","로그인"],"분실":["분실물"],"주차권":["주차"],"엘베":["승강기"],"엘리베이터":["승강기","엘리베이터"],"와이파이":["와이파이"],"wifi":["와이파이"],"장학":["장학"],"택배":["우편","택배"],"롯씨":["rotc"],"학군단":["학군단"],"보건실":["건강관리센터"]};
+const CHIPS = ["졸업증명서","학종","논술","정시","편입","주차","국가장학금","등록금","분실물","학생증","대관","휴학","복학","포털"];
+// 대학교학팀 게시물의 학사·교육·행정 항목 (학과를 물어보고 교학팀으로 넘기는 문의)
+const CAT = {
+  "학사": ["수업","부전공","복수전공","부복수","연계전공","학점인정","학점교류","교환학생","지도교수","졸업논문","실기","시험","장학금","입학","등록","수강","휴학","복학","전과","자퇴","제적","재입학","유고결석","성적조회"],
+  "교육": ["실습","실험실습","답사","현장학습","교육시설","강의실","실기실","자료실","장소신청","기자재","학과물품","물품대여"],
+  "행정": ["행사지원","ot","입학식","졸업식","수학여행","mt","추천서","졸업앨범","취업통계","학과홈페이지","홈페이지","대의원","학장선거","선거"]
+};
+// 학과 입력 없이 바로 연결하는 것 (CAT 단어가 들어 있어도 제외)
+const NO_MAJOR = ["국가장학금","국가장학","국장","등록금","학자금"];
+const KEY = "gyohwan-log-v1", RKEY = "gyohwan-rot-v1", CKEY = "gyohwan-ext-changes-v1", LKEY = "gyohwan-logo-v1", AKEY = "gyohwan-ext-adds-v1";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const flat = s => String(s).toLowerCase().replace(/[\s·\-()]/g, "");
+const isNum = s => /\d/.test(s);
+
+let log = [], rot = {};
+try { log = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { log = []; }
+try { rot = JSON.parse(localStorage.getItem(RKEY) || "{}"); } catch (e) { rot = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(log)); localStorage.setItem(RKEY, JSON.stringify(rot)); } catch (e) {} };
+
+const DAYS = ["일","월","화","수","목","금","토"];
+const fmtD = d => `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}(${DAYS[d.getDay()]})`;
+const isoD = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+// 기록 일자: 폼의 일자 칸 (기본은 오늘, 자정이 지나면 자동으로 다음 날로)
+let dateTouched = false;
+const formDate = () => { const v = document.getElementById("fdate")?.value; if (v) { const [y, m, dd] = v.split("-").map(Number); return new Date(y, m - 1, dd); } return new Date(); };
+const today = () => fmtD(formDate());
+
+let picks = [], selKey = "", mode = "연결", note = "";
+const fx = (dept, ext) => { for (const c of changes) if ((!c.dept || c.dept === dept) && ext === c.from) ext = c.to; return ext; };
+const pickBtn = (p, cls = "") => { p.ext = fx(p.dept, p.ext); p.dept = ren(p.dept); p.key = p.dept + "|" + p.ext; picks.push(p); return `<button type="button" class="x ${cls}${selKey === p.key ? " sel" : ""}" data-p="${picks.length - 1}">${esc(p.ext)}</button>`; };
+const splitExt = s => String(s).split(/\s*,\s*/).filter(Boolean);
+
+// ---- 내선번호 변경 (이 브라우저에 저장, 원본 위에 덮어씀)
+let DIR, MAJORS, ROT, TEAM_MAIN, BASE, changes = [];
+try { changes = JSON.parse(localStorage.getItem(CKEY) || "[]"); } catch (e) { changes = []; }
+let renames = [];
+try { renames = JSON.parse(localStorage.getItem("gyohwan-dept-renames-v1") || "[]"); } catch (e) { renames = []; }
+const saveRenames = () => { try { localStorage.setItem("gyohwan-dept-renames-v1", JSON.stringify(renames)); } catch (e) {} };
+// 부서 이름 바꾸기: 원래 이름 → 지금 이름
+const ren = n => { for (const r of renames) if (n === r.from) n = r.to; return n; };
+// 지금 이름 → 예전 이름들 (예전 이름으로도 검색되게)
+const renTxt = t => { for (const r of renames) t = String(t).split(r.from).join(ren(r.from)); return t; };
+const oldNames = n => renames.filter(r => ren(r.from) === n).map(r => r.from).concat(n === "경비실" ? ["수위실"] : []);
+let adds = [];
+try { adds = JSON.parse(localStorage.getItem(AKEY) || "[]"); } catch (e) { adds = []; }
+const saveAdds = () => { try { localStorage.setItem(AKEY, JSON.stringify(adds)); } catch (e) {} };
+const saveChanges = () => { try { localStorage.setItem(CKEY, JSON.stringify(changes)); } catch (e) {} };
+function applyChanges() {
+  const cl = x => JSON.parse(JSON.stringify(x));
+  DIR = cl(DIR0); MAJORS = cl(MAJORS0); ROT = cl(ROT0); TEAM_MAIN = cl(TEAM_MAIN0); BASE = cl(BASE0);
+  for (const a of adds) {
+    // 같은 부서가 있으면 그 부서 줄들 바로 뒤에 넣음
+    const row = [a.dept, a.topic, a.ext, a.memo || ""];
+    let at = -1; DIR.forEach((d, i) => { if (d[0] === a.dept) at = i; });
+    if (at >= 0) DIR.splice(at + 1, 0, row); else DIR.push(row);
+  }
+  for (const c of changes) {
+    const ok = d => !c.dept || d === c.dept;
+    for (const d of DIR) if (ok(d[0])) d[2] = splitExt(d[2]).map(e => e === c.from ? c.to : e).join(", ");
+    for (const m of MAJORS) if (ok(m[1])) for (const k of [2, 3, 4]) if (m[k] === c.from) m[k] = c.to;
+    if (ok("입학관리실")) for (const g in ROT) ROT[g] = ROT[g].map(e => e === c.from ? c.to : e);
+    for (const t in TEAM_MAIN) if (ok(t) && TEAM_MAIN[t] === c.from) TEAM_MAIN[t] = c.to;
+    for (const r of BASE) if (ok(r[1]) && r[2] === c.from) r[2] = c.to;
+  }
+  if (renames.length) {
+    for (const d of DIR) { d[0] = ren(d[0]); d[1] = renTxt(d[1]); d[3] = renTxt(d[3]); }
+    for (const m of MAJORS) m[1] = ren(m[1]);
+    for (const r of BASE) r[1] = ren(r[1]);
+    const tm = {}; for (const t in TEAM_MAIN) tm[ren(t)] = TEAM_MAIN[t]; TEAM_MAIN = tm;
+  }
+}
+function usages(from, dept) {
+  const out = [], ok = d => !dept || d === dept;
+  if (!from) return out;
+  for (const d of DIR) if (ok(d[0]) && splitExt(d[2]).includes(from)) out.push(`${d[0]} · ${d[1]}`);
+  for (const m of MAJORS) if (ok(m[1])) ["학사", "교육", "행정"].forEach((l, k) => { if (m[k + 2] === from) out.push(`${m[1]} · ${m[0][0]} ${l}`); });
+  if (ok("입학관리실")) for (const g in ROT) if (ROT[g].includes(from)) out.push(`입학관리실 · ${g} 돌려 걸기`);
+  for (const t in TEAM_MAIN) if (ok(t) && TEAM_MAIN[t] === from) out.push(`${t} · 총괄`);
+  return out;
+}
+applyChanges();
+
+// ---- 학과 찾기
+function majorFor(t) {
+  const f = flat(t);
+  if (f.length < 2) return [];
+  return MAJORS.filter(m => m[0].some(a => { const fa = flat(a); return fa.startsWith(f) || f === fa + "과" || f === fa + "학과" || f === fa + "학부"; }));
+}
+function catOf(q) {
+  let f = flat(q);
+  for (const x of NO_MAJOR) f = f.split(flat(x)).join(" ");
+  let best = "", len = 0;
+  for (const c of ["학사","교육","행정"]) for (const k of CAT[c]) if (f.includes(k) && k.length > len) { best = c; len = k.length; }
+  return best;
+}
+// 학과표: 사진처럼 교학팀 | 학과 | 학사 | 교육 | 행정
+function majorTable(list, q, cat, full) {
+  const rec = full ? "" : (cat || "학사");
+  const head = ["학사","교육","행정"].map(c => `<th class="${c === rec ? "rec" : ""}">${c}${c === rec ? " (추천)" : ""}</th>`).join("");
+  const span = {};
+  if (full) list.forEach((m, i) => { if (i === 0 || list[i - 1][1] !== m[1]) span[i] = list.slice(i).findIndex(x => x[1] !== m[1]); });
+  const rows = list.map((m, i) => {
+    const [names, team, a, b, c, campus, memo] = m;
+    const cell = (lab, ext) => `<td class="num${lab === rec ? " rec" : ""}">${ext ? (full ? `<span class="pn">${esc(ext)}</span>` : pickBtn({ dept: team, ext, q }, lab === rec ? "big" : "")) : "-"}</td>`;
+    let deptTd = `<td class="dept">${esc(team)}<small>${esc(campus)}${TEAM_MAIN[team] ? " · 총괄 " + esc(TEAM_MAIN[team]) : ""}</small></td>`;
+    if (full) { if (!(i in span)) deptTd = ""; else { const n = span[i] < 0 ? list.length - i : span[i]; deptTd = deptTd.replace('<td class="dept">', `<td class="dept" rowspan="${n}">`); } }
+    return `<tr${(!full || i in span) ? ' class="grp"' : ""}>${deptTd}<td class="nm">${esc(names[0])}${memo ? `<small>${esc(memo)}</small>` : ""}</td>${cell("학사", a)}${cell("교육", b)}${cell("행정", c)}</tr>`;
+  }).join("");
+  return `<div class="scroll"><table class="tbl"><thead><tr><th>담당 부서</th><th>학과</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// ---- 안내 표 (입시·증명서 등)
+const gRow = (label, sub, btns) => `<tr><td class="nm">${renTxt(label)}${sub ? `<small>${renTxt(sub)}</small>` : ""}</td><td class="num">${btns || "-"}</td></tr>`;
+const gTable = (title, rows, foot) => `<div class="guide"><h3>${title}</h3><div class="scroll"><table class="tbl"><thead><tr><th>구분</th><th>내선</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>${foot ? `<p class="hint">${foot}</p>` : ""}</div>`;
+function rotNext(g) { const i = rot[g] || 0; return ROT[g][i % ROT[g].length]; }
+function rotBtns(g, q) {
+  return `<div class="rot">${ROT[g].map(e => pickBtn({ dept: "입학관리실", ext: e, q })).join("")}</div>`;
+}
+function guides(q) {
+  const f = flat(q), out = [];
+  const has = arr => arr.some(k => f.includes(flat(k)));
+  const all = ["수시","입시","입학처","입학관리"];
+  if (has(["학종","학생부종합","논술","정시","교과","지역균형","실기","재외국민","편입","외국인입시"].concat(all))) {
+    const r = [];
+    if (has(["학종","학생부종합"].concat(all))) r.push(gRow("학종 (학생부종합)", "(돌아가며 전화 연결)", rotBtns("학종", q)));
+    if (has(["논술"].concat(all))) r.push(gRow("논술", "(돌아가며 전화 연결)", rotBtns("논술", q)));
+    if (has(["교과","지역균형","정시","실기"].concat(all))) r.push(gRow("교과 · 지역균형 · 정시 · 실기", "", pickBtn({ dept: "입학관리실", ext: "7701", q })));
+    if (has(["재외국민","편입"].concat(all))) r.push(gRow("재외국민 · 편입", "", pickBtn({ dept: "입학관리실", ext: "7708", q })));
+    if (has(["외국인","입시","입학처"])) r.push(gRow("외국인 입시", "국제교류지원팀", pickBtn({ dept: "국제교류지원팀", ext: "7994", q })));
+    out.push(gTable("입시 · 입학관리실", r, "대표번호 2000 · 팀장 7700"));
+  }
+  if (has(["증명서","제증명","졸증","성적표","학력조회","증명","학위증","이수증","대리수령"])) out.push(gTable("증명서", [
+    gRow("학생 · 졸업생", "졸업·성적·재학증명서, 학력조회 → 학사운영팀 제증명", pickBtn({ dept: "학사운영팀", ext: "7027", q })),
+    gRow("교수 · 강사 · 교직원", "인사총무팀 교직원복지", pickBtn({ dept: "인사총무팀", ext: "7879", q })),
+    gRow("취업증명서", "인재개발팀", pickBtn({ dept: "인재개발팀", ext: "7960", q })),
+    gRow("학위증 (졸업식에 받는 것, 이수증, 대리수령)", "학과 소속 교학팀 학사 · 학사운영팀 아님", "")
+  ]));
+  if (has(["졸업유예"])) out.push(gTable("졸업유예", [
+    gRow("졸업유예 신청·문의", "학사운영팀 졸업업무", pickBtn({ dept: "학사운영팀", ext: "7020", q })),
+    gRow("졸업유예 0원 신청 (등록금)", "재무회계팀", pickBtn({ dept: "재무회계팀", ext: "7046", q }))
+  ]));
+  if (has(["수강신청"])) out.push(gTable("수강신청", [
+    gRow("전공 과목", "학과 소속 교학팀 → 학과를 같이 검색", ""),
+    gRow("신입생", "학사운영팀", `<div class="nums">` + pickBtn({ dept: "학사운영팀", ext: "7018", q }) + pickBtn({ dept: "학사운영팀", ext: "7844", q }) + `</div>`),
+    gRow("교양 과목", "창의융합교학팀 (교양)", `<div class="nums">` + ["7150","7226","7228"].map(e => pickBtn({ dept: "창의융합교학팀", ext: e, q })).join("") + `</div>`)
+  ]));
+  return out;
+}
+
+// ---- 번호표·지난 기록 검색
+function terms(list) { return list.map(t => { const f = flat(t); return [f].concat((ALIAS[t] || ALIAS[f] || []).map(flat)); }); }
+// 키워드별로 먼저 보여줄 부서 (메모장에서 여기만 고치면 순서가 바뀜)
+const PIN = { "주차": ["주차관리실"] };
+function dirSearch(list) {
+  const ts = terms(list); if (!ts.length) return [];
+  const words = list.map(flat);
+  const pinned = new Set(Object.entries(PIN).filter(([k]) => words.some(w => w.includes(flat(k)))).flatMap(([, v]) => v));
+  // 지난 운영일지·오늘 기록에서 이 키워드로 많이 연결한 부서일수록 위로
+  const used = new Map();
+  const learned = log.filter(r => r.dept).map(r => [r.q, r.dept, r.ext, 1]);
+  for (const [qq, dept, , n] of BASE.concat(learned)) {
+    const hay = flat(qq);
+    if (ts.every(al => al.some(a => hay.includes(a)))) used.set(dept, (used.get(dept) || 0) + n);
+  }
+  const hit = [];
+  for (const d of DIR) {
+    const topic = flat(d[1]), dept = flat(d[0] + oldNames(d[0]).join(""));
+    if (!ts.every(al => al.some(a => topic.includes(a) || dept.includes(a)))) continue;
+    const score = (pinned.has(d[0]) ? 100000 : 0)
+      + (ts.every(al => al.some(a => topic.includes(a))) ? 10000 : 0)
+      + (ts.some(al => al.some(a => dept.includes(a))) ? 1000 : 0)
+      + (used.get(d[0]) || 0);
+    hit.push([score, d]);
+  }
+  hit.sort((a, b) => b[0] - a[0]);
+  // 같은 부서 줄은 묶어서 부서 순서를 지킴
+  const order = [...new Set(hit.map(h => h[1][0]))];
+  return order.flatMap(dep => hit.filter(h => h[1][0] === dep).map(h => h[1]));
+}
+function logSearch(list) {
+  const ts = terms(list); if (!ts.length) return [];
+  const learned = log.filter(r => r.dept && r.ext).map(r => [r.q, r.dept, r.ext, 1]);
+  const g = new Map();
+  for (const [qq, dept, ext, n] of BASE.concat(learned)) {
+    const hay = flat(qq + dept);
+    if (!ext || !ts.every(al => al.some(a => hay.includes(a)))) continue;
+    const k = dept + "|" + ext;
+    if (!g.has(k)) g.set(k, { dept, ext, n: 0, ex: qq });
+    g.get(k).n += n;
+  }
+  return [...g.values()].sort((a, b) => b.n - a.n);
+}
+// 부서 | 담당 업무 | 내선 — 같은 부서는 한 칸으로 묶음 (사진의 번호표 모양)
+function deptTable(rows, opts = {}) {
+  const groups = new Map();
+  for (const d of rows) { if (!groups.has(d[0])) groups.set(d[0], []); groups.get(d[0]).push(d); }
+  const body = [...groups.entries()].map(([dept, ds]) => {
+    const head = DIR.find(d => d[0] === dept && d[1] === "팀장");
+    const items = ds.filter(d => !(d[1] === "팀장" && ds.length > 1));
+    const info = head ? `<small>팀장 ${esc(head[2])}${head[3] ? "<br>" + esc(head[3]) : ""}</small>` : "";
+    return items.map((d, i) => {
+      const exts = `<div class="nums">` + splitExt(d[2]).map(e => opts.plain ? `<span class="pn">${esc(e)}</span>` : (isNum(e) ? pickBtn({ dept: d[0], ext: e, q: opts.q }) : `<span class="tag">${esc(e)}</span>`)).join("") + `</div>`;
+      return `<tr${i === 0 ? ' class="grp"' : ""}>${i === 0 ? `<td class="dept" rowspan="${items.length}">${esc(dept)}${info}</td>` : ""}<td class="nm">${esc(d[1])}${d[3] && d[1] !== "팀장" ? `<small>${esc(d[3])}</small>` : ""}</td><td class="num">${exts}</td></tr>`;
+    }).join("");
+  }).join("");
+  return `<div class="scroll"><table class="tbl"><thead><tr><th>부서</th><th>담당 업무</th><th>내선</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+// 예전에 학과를 물어보고 교학팀으로 넘겼던 문의인지
+function viaTeam(list) {
+  return logSearch(list).some(r => /^제\d교학팀$/.test(r.dept));
+}
+
+function render() {
+  const q = $("#q").value.trim();
+  picks = [];
+  for (const b of document.querySelectorAll("#chips button")) b.setAttribute("aria-pressed", String(b.textContent === q));
+  if (!q) { $("#res").innerHTML = '<div class="empty">자주 오는 문의를 위에서 누르거나, 키워드나 학과를 쳐 보세요. 예: "심리학과 휴학"</div>'; return; }
+  const words = q.split(/\s+/).filter(Boolean);
+  const majors = [], rest = [];
+  for (const w of words) { const m = majorFor(w); if (m.length) majors.push(...m); else rest.push(w); }
+  const cat = catOf(q);
+  let html = guides(q).join("");
+
+  let askMajor = "";
+  if (majors.length) html += `<p class="sec">학과 → 교학팀</p>` + majorTable([...new Set(majors)].slice(0, 8), q, cat);
+  else if (rest.length && (cat || viaTeam(rest))) askMajor = `<div class="guide"><h3>학과 입력</h3>
+      <p class="hint" style="margin-top:0">${cat ? `"${esc(cat)}" 문의예요. ` : ""}학과를 넣으면 담당 교학팀 번호가 나와요.</p>
+      <div class="mini"><input type="text" id="mq" placeholder="학과 입력 예: 심리, 컴공, 간호" aria-label="학과"></div><div id="mres"></div></div>`;
+
+  const dirs = majors.length && !rest.length ? [] : dirSearch(rest.length ? rest : words).slice(0, 12);
+  const dirHtml = dirs.length ? deptTable(dirs, { q }) : "";
+  html += askMajor && !dirHtml ? askMajor : "";
+  html += dirHtml;
+  html += askMajor && dirHtml ? askMajor : "";
+
+  const seen = new Set(picks.map(p => p.key));
+  const quiet = majors.length || askMajor || /입시 · 입학관리실/.test(html);
+  const logs = quiet ? [] : logSearch(rest.length ? rest : words).filter(r => !seen.has(r.dept + "|" + r.ext)).slice(0, 4);
+  // 지난 운영일지 표는 화면에 보여주지 않음 (순서 정렬에만 사용)
+
+  if (!html) html = '<div class="empty">찾는 번호가 없어요. 아래 "전체 번호표 보기"에서 찾고, 오른쪽에 직접 써서 기록하면 다음부터 검색돼요.</div>';
+  $("#res").innerHTML = html;
+  const mq = $("#mq");
+  const mbase = picks.length;
+  if (mq) mq.addEventListener("input", () => {
+    const v = mq.value.trim(), ms = majorFor(v);
+    picks.length = mbase;
+    $("#mres").innerHTML = ms.length ? majorTable(ms.slice(0, 6), q + (v ? ` (${v})` : ""), cat) : (v ? '<p class="hint">그런 학과가 번호표에 없어요.</p>' : "");
+  });
+}
+
+function pick(i) {
+  const p = picks[i]; if (!p) return;
+  selKey = p.key; window.__last = p;
+  for (const b of document.querySelectorAll(".x")) b.classList.toggle("sel", b.dataset.p == i);
+  $("#fd").value = p.dept; $("#fe").value = p.ext;
+  const q = (p.q || "").trim();
+  $("#fq").value = q ? (/(문의|요청)$/.test(q) ? q : q + " 문의") : "";
+  preview();
+}
+
+function line() {
+  const dept = $("#fd").value.trim(), ext = $("#fe").value.trim();
+  const a = mode === "연결 안됨" ? `${dept} 내선 연결${ext ? `(${ext})` : ""} ->연결 안됨` : `${dept} 내선 ${mode}${ext ? `(${ext})` : ""}`;
+  return { date: today(), q: $("#fq").value.trim(), a, note, dept, ext };
+}
+function preview() {
+  const r = line();
+  $("#pv").textContent = r.q || r.dept ? `${r.date}  |  ${r.q || "(요청내용)"}  |  ${r.dept ? r.a : "(부서)"}  |  ${r.note}` : "번호를 고르면 시트에 들어갈 한 줄이 여기 보여요.";
+}
+function renderLog() {
+  $("#lt").textContent = `오늘 기록 ${log.length}건`;
+  $("#log").innerHTML = log.map((r, i) => `<tr><td class="d">${esc(r.date)}</td><td>${esc(r.q)}</td><td>${esc(r.a)}</td><td>${esc(r.note)}</td><td><button type="button" data-del="${i}">삭제</button></td></tr>`).reverse().join("");
+}
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1800); }
+function setSeg(sel, v) {
+  for (const b of document.querySelectorAll(sel + " button")) b.setAttribute("aria-pressed", String(b.dataset.v === v));
+  if (sel === "#mode") mode = v; else note = v;
+}
+function add() {
+  const r = line();
+  if (!r.q || !r.dept) { toast("요청내용과 부서를 채워 주세요"); return; }
+  for (const g in ROT) { const i = ROT[g].indexOf(r.ext); if (i >= 0 && r.dept === "입학관리실") rot[g] = (i + 1) % ROT[g].length; }
+  log.push(r); save(); renderLog();
+  $("#q").value = ""; $("#fq").value = ""; $("#fd").value = ""; $("#fe").value = ""; selKey = "";
+  setSeg("#note", ""); setSeg("#mode", "연결");
+  render(); preview(); $("#q").focus();
+  toast("기록했어요");
+}
+
+// 전체 번호표
+function renderFull() {
+  $("#mt").innerHTML = majorTable(MAJORS, "", "", true);
+  $("#dir").innerHTML = deptTable(DIR, { plain: true });
+  picks = [];
+}
+renderFull();
+
+// ---- 변경 창
+function fillDepts() {
+  const depts = [...new Set(DIR.map(d => d[0]).concat(MAJORS.map(m => m[1])))].sort((a, b) => a.localeCompare(b, "ko"));
+  $("#depts").innerHTML = depts.map(d => `<option value="${esc(d)}">`).join("");
+}
+fillDepts();
+function showUse() {
+  const from = $("#ch1").value.trim(), dept = $("#ch3").value.trim(), u = usages(from, dept);
+  $("#chuse").innerHTML = !from ? "원래 번호를 넣으면 이 번호가 쓰인 곳이 보여요."
+    : u.length ? `<b>${esc(from)}</b> 번호가 쓰인 곳 ${u.length}군데<br>` + u.slice(0, 12).map(esc).join("<br>") + (u.length > 12 ? "<br>…" : "")
+    : "그 번호는 번호표에 없어요" + (dept ? " (부서를 비워 보세요)" : "") + ".";
+}
+function renderChList() {
+  $("#chlist").innerHTML = changes.length ? changes.map((c, i) => `<div class="chrow"><span><b>${esc(c.from)} → ${esc(c.to)}</b> ${c.dept ? esc(c.dept) : "전체"} · ${esc(c.date)}</span><button type="button" data-undo="${i}">되돌리기</button></div>`).join("") : '<p class="hint">아직 바꾼 번호가 없어요.</p>';
+}
+function renderAdList() {
+  $("#adlist").innerHTML = adds.length ? adds.map((a, i) => `<div class="chrow"><span><b>${esc(a.ext)}</b> ${esc(a.dept)} · ${esc(a.topic)} · ${esc(a.date)}</span><button type="button" data-adel="${i}">삭제</button></div>`).join("") : '<p class="hint">아직 추가한 번호가 없어요.</p>';
+}
+function renderRnList() {
+  $("#rnlist").innerHTML = renames.length ? renames.map((r, i) => `<div class="chrow"><span><b>${esc(r.from)} → ${esc(r.to)}</b> · ${esc(r.date)}</span><button type="button" data-rdel="${i}">되돌리기</button></div>`).join("") : '<p class="hint">아직 바꾼 부서명이 없어요.</p>';
+}
+$("#rngo").addEventListener("click", () => {
+  const from = $("#rn1").value.trim(), to = $("#rn2").value.trim();
+  if (!from || !to) { toast("원래 부서명과 바꿀 부서명을 모두 넣어 주세요"); return; }
+  if (from === to) { toast("두 이름이 같아요"); return; }
+  const exists = DIR.some(d => d[0] === from) || MAJORS.some(m => m[1] === from);
+  if (!exists) { toast("그 부서명이 번호표에 없어요"); return; }
+  renames.push({ from, to, date: today() }); saveRenames();
+  // 이미 저장된 번호 변경·추가 내역의 부서명도 같이 바꿈
+  for (const c of changes) if (c.dept === from) c.dept = to;
+  for (const a of adds) if (a.dept === from) a.dept = to;
+  saveChanges(); saveAdds();
+  applyChanges(); renderFull(); render(); renderRnList(); renderChList(); renderAdList(); fillDepts();
+  $("#rn1").value = ""; $("#rn2").value = "";
+  toast(`${from} → ${to}로 바꿨어요`);
+});
+$("#rnlist").addEventListener("click", e => {
+  const b = e.target.closest("[data-rdel]"); if (!b) return;
+  const r = renames.splice(+b.dataset.rdel, 1)[0]; saveRenames();
+  for (const c of changes) if (c.dept === r.to) c.dept = r.from;
+  for (const a of adds) if (a.dept === r.to) a.dept = r.from;
+  saveChanges(); saveAdds();
+  applyChanges(); renderFull(); render(); renderRnList(); renderChList(); renderAdList(); fillDepts();
+  toast(`${r.to} → ${r.from}로 되돌렸어요`);
+});
+function setTab(v) {
+  for (const b of document.querySelectorAll("#mtab button")) b.setAttribute("aria-pressed", String(b.dataset.v === v));
+  $("#pchg").hidden = v !== "chg"; $("#padd").hidden = v !== "add"; $("#pren").hidden = v !== "ren";
+  ({ chg: $("#ch1"), add: $("#ad1"), ren: $("#rn1") })[v].focus();
+}
+$("#mtab").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTab(b.dataset.v); });
+$("#adgo").addEventListener("click", () => {
+  const dept = $("#ad1").value.trim(), topic = $("#ad2").value.trim(), ext = splitExt($("#ad3").value.trim()).join(", "), memo = $("#ad4").value.trim();
+  if (!dept || !topic || !ext) { toast("부서, 담당 업무, 내선번호를 채워 주세요"); return; }
+  adds.push({ dept, topic, ext, memo, date: today() }); saveAdds();
+  applyChanges(); renderFull(); render(); renderAdList();
+  for (const id of ["#ad1", "#ad2", "#ad3", "#ad4"]) $(id).value = "";
+  toast(`${dept} ${ext} 추가했어요`);
+});
+$("#adlist").addEventListener("click", e => {
+  const b = e.target.closest("[data-adel]"); if (!b) return;
+  const a = adds.splice(+b.dataset.adel, 1)[0]; saveAdds();
+  applyChanges(); renderFull(); render(); renderAdList();
+  toast(`${a.dept} ${a.ext} 삭제했어요`);
+});
+const openMd = () => { $("#md").hidden = false; renderRnList(); renderChList(); renderAdList(); fillDepts(); showUse(); setTab("chg"); };
+const closeMd = () => { $("#md").hidden = true; unlocked = false; $("#chg").focus(); };
+// ---- 관리자 비밀번호 (번호 변경/추가 잠금, 이 PC에 암호화해서 저장)
+const PKEY = "gyohwan-admin-pin-v1";
+let unlocked = false;
+async function hashPin(p) {
+  const t = "gyohwan:" + p;
+  try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+  catch (e) { let h = 5381; for (const c of t) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return "d" + h.toString(16); }
+}
+const getPin = () => { try { return localStorage.getItem(PKEY) || ""; } catch (e) { return ""; } };
+function openLock() {
+  const setup = !getPin();
+  $("#lkt").textContent = setup ? "관리자 비밀번호 만들기" : "관리자 확인";
+  $("#lkmsg").textContent = setup ? "처음 한 번만 만들어요. 이 비밀번호를 아는 사람만 번호를 바꾸거나 추가할 수 있어요." : "번호를 바꾸거나 추가하려면 관리자 비밀번호를 넣어 주세요.";
+  $("#lk2w").hidden = !setup; $("#lk1").value = ""; $("#lk2").value = "";
+  $("#lk").hidden = false; $("#lk1").focus();
+}
+const closeLock = () => { $("#lk").hidden = true; };
+async function lockGo() {
+  const p1 = $("#lk1").value, saved = getPin();
+  if (!saved) {
+    if (p1.length < 4) { toast("비밀번호는 4자 이상으로 해 주세요"); return; }
+    if (p1 !== $("#lk2").value) { toast("두 비밀번호가 달라요"); return; }
+    try { localStorage.setItem(PKEY, await hashPin(p1)); } catch (e) { toast("비밀번호를 저장하지 못했어요"); return; }
+    unlocked = true; closeLock(); toast("비밀번호를 만들었어요"); openMd(); return;
+  }
+  if (await hashPin(p1) !== saved) { toast("비밀번호가 맞지 않아요"); $("#lk1").select(); return; }
+  unlocked = true; closeLock(); openMd();
+}
+$("#lkgo").addEventListener("click", lockGo);
+$("#lkno").addEventListener("click", closeLock);
+for (const id of ["#lk1", "#lk2"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); lockGo(); } });
+$("#chg").addEventListener("click", openMd);
+$("#chclose").addEventListener("click", closeMd);
+$("#md").addEventListener("click", e => { if (e.target.id === "md") closeMd(); });
+for (const id of ["#ch1", "#ch3"]) $(id).addEventListener("input", showUse);
+$("#chgo").addEventListener("click", () => {
+  const from = $("#ch1").value.trim(), to = $("#ch2").value.trim(), dept = $("#ch3").value.trim();
+  if (!from || !to) { toast("원래 번호와 바꿀 번호를 모두 넣어 주세요"); return; }
+  if (from === to) { toast("두 번호가 같아요"); return; }
+  const n = usages(from, dept).length;
+  if (!n) { toast("그 번호가 번호표에 없어요"); return; }
+  changes.push({ from, to, dept, date: today() }); saveChanges();
+  applyChanges(); renderFull(); render(); renderChList();
+  $("#ch1").value = ""; $("#ch2").value = ""; $("#ch3").value = ""; showUse();
+  toast(`${from} → ${to}, ${n}군데 바꿨어요`);
+});
+$("#chlist").addEventListener("click", e => {
+  const b = e.target.closest("[data-undo]"); if (!b) return;
+  const c = changes.splice(+b.dataset.undo, 1)[0]; saveChanges();
+  applyChanges(); renderFull(); render(); renderChList(); showUse();
+  toast(`${c.from} → ${c.to} 되돌렸어요`);
+});
+$("#chcopy").addEventListener("click", async () => {
+  if (!changes.length && !adds.length && !renames.length) { toast("바꾸거나 추가한 내용이 없어요"); return; }
+  const txt = "내선번호 변경/추가 내역\n" + renames.map(r => `[부서명] ${r.from} → ${r.to} (${r.date})`).concat(changes.map(c => `[변경] ${c.dept || "전체"}: ${c.from} → ${c.to} (${c.date})`)).concat(adds.map(a => `[추가] ${a.dept} / ${a.topic} / ${a.ext}${a.memo ? " / " + a.memo : ""} (${a.date})`)).join("\n");
+  try { await navigator.clipboard.writeText(txt); toast("복사했어요. Claude에게 붙여넣어 보내 주세요"); }
+  catch (err) { toast("복사가 막혔어요. 목록을 드래그해서 복사해 주세요"); }
+});
+
+// ---- 로고·캐릭터 이미지 (이 브라우저에만 저장)
+function showLogo(src) { $("#logoi").src = src || ""; $("#logo").classList.toggle("has", !!src); }
+try { showLogo(localStorage.getItem(LKEY) || ""); } catch (e) {}
+$("#logof").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 300 / im.height, 400 / im.width), cv = document.createElement("canvas");
+      cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+      const url = cv.toDataURL("image/png"); showLogo(url);
+      try { localStorage.setItem(LKEY, url); } catch (err) { toast("이미지가 커서 저장은 안 됐어요. 새로고침하면 사라져요"); }
+    };
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(f); e.target.value = "";
+});
+$("#logox").addEventListener("click", () => { showLogo(""); try { localStorage.removeItem(LKEY); } catch (e) {} });
+
+$("#chips").innerHTML = CHIPS.map(c => `<button type="button" aria-pressed="false">${esc(c)}</button>`).join("");
+$("#chips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("#q").value = b.textContent; selKey = ""; render(); });
+$("#q").addEventListener("input", () => { selKey = ""; render(); });
+$("#q").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); const nx = picks.findIndex((p, i) => document.querySelector(`.x[data-p="${i}"]`)?.classList.contains("next")); const i = nx >= 0 ? nx : 0; if (picks[i]) { pick(i); $("#fq").focus(); } }
+  if (e.key === "Escape") { $("#q").value = ""; render(); }
+});
+$("#clr").addEventListener("click", () => { $("#q").value = ""; render(); $("#q").focus(); });
+$("#res").addEventListener("click", e => {
+  const b = e.target.closest(".x"); if (b) { pick(+b.dataset.p); return; }
+  const s = e.target.closest("[data-skip]");
+  if (s) { const g = s.dataset.skip; rot[g] = ((rot[g] || 0) + 1) % ROT[g].length; save(); render(); toast(`다음 번호 ${rotNext(g)}`); }
+});
+$("#mode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { setSeg("#mode", b.dataset.v); preview(); } });
+$("#note").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { setSeg("#note", b.dataset.v); preview(); } });
+for (const id of ["#fd", "#fe"]) {
+  $(id).addEventListener("input", preview);
+  $(id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+}
+
+// ---- 일자
+function syncDate(force) {
+  if (force || !dateTouched) $("#fdate").value = isoD(new Date());
+  const d = formDate(), now = new Date();
+  $("#dshow").textContent = fmtD(d) + (isoD(d) === isoD(now) ? " · 오늘" : "");
+  preview();
+}
+$("#fdate").addEventListener("input", () => { dateTouched = $("#fdate").value !== isoD(new Date()); if (!$("#fdate").value) { dateTouched = false; } syncDate(false); });
+setInterval(() => syncDate(false), 60000);
+syncDate(true);
+
+// ---- 민원 요청내용 자동완성 (비슷한 문의를 고르면 부서·내선까지 채움)
+const hasName = q => /^[가-힣]{3}\s?교수님/.test(q);
+function sugList(v) {
+  const f = flat(v); if (!f) return [];
+  const m = new Map();
+  const learned = log.filter(r => r.q && r.dept).map(r => [r.q, r.dept, r.ext, 3]);
+  // 번호표의 담당 업무도 "○○ 문의"로 제안
+  const fromDir = [];
+  for (const d of DIR) if (d[1] !== "팀장") for (const t of d[1].split(/\s*,\s*/)) { const e = splitExt(d[2])[0] || ""; if (isNum(e)) fromDir.push([t.replace(/\(.*?\)/g, "").trim() + " 문의", d[0], e, 0.5]); }
+  for (const [q, dept, ext, n] of BASE.concat(learned, fromDir)) {
+    if (!q || hasName(q) || !flat(q).includes(f)) continue;
+    const k = q.trim();
+    if (!m.has(k)) m.set(k, { q: k, by: new Map(), n: 0 });
+    const o = m.get(k); o.n += n; const dk = dept + "|" + (ext || ""); o.by.set(dk, (o.by.get(dk) || 0) + n);
+  }
+  return [...m.values()].sort((a, b) => b.n - a.n || a.q.length - b.q.length).slice(0, 8).map(o => {
+    let [dept, ext] = [...o.by.entries()].sort((a, b) => b[1] - a[1])[0][0].split("|");
+    // 학과가 안 적힌 교학팀 문의는 부서를 비워 두고 학과를 확인하게 함
+    if (/^제\d교학팀$/.test(dept) && !o.q.split(/\s+/).some(w => majorFor(w.replace(/\(.*?\)/g, "")).length) && !/\(.+\)/.test(o.q)) return { q: o.q, dept: "", ext: "", need: true };
+    return { q: o.q, dept, ext: fx(dept, ext) };
+  });
+}
+let sugs = [], sugOn = -1;
+function showSug() {
+  sugs = sugList($("#fq").value.trim()); sugOn = -1;
+  const ul = $("#acl");
+  if (!sugs.length) { ul.hidden = true; $("#fq").setAttribute("aria-expanded", "false"); return; }
+  ul.innerHTML = sugs.map((g, i) => `<li role="option" data-i="${i}">${esc(g.q)}<span>${g.need ? "학과 확인" : esc(g.dept) + (g.ext ? " " + esc(g.ext) : "")}</span></li>`).join("");
+  ul.hidden = false; $("#fq").setAttribute("aria-expanded", "true");
+}
+function hideSug() { $("#acl").hidden = true; sugOn = -1; $("#fq").setAttribute("aria-expanded", "false"); }
+function useSug(i) {
+  const g = sugs[i]; if (!g) return;
+  $("#fq").value = g.q;
+  if (!g.need) { $("#fd").value = g.dept; $("#fe").value = g.ext || ""; selKey = ""; }
+  hideSug(); preview();
+  if (g.need) { $("#q").value = g.q.replace(/\s*(문의|요청|관련)\s*/g, " ").trim(); render(); toast("학과를 확인하고 번호를 골라 주세요"); }
+}
+$("#fq").addEventListener("input", () => { showSug(); preview(); });
+$("#fq").addEventListener("focus", () => { if ($("#fq").value.trim()) showSug(); });
+$("#fq").addEventListener("blur", () => setTimeout(hideSug, 150));
+$("#fq").addEventListener("keydown", e => {
+  const open = !$("#acl").hidden && sugs.length;
+  if (e.key === "ArrowDown" && open) { e.preventDefault(); sugOn = (sugOn + 1) % sugs.length; }
+  else if (e.key === "ArrowUp" && open) { e.preventDefault(); sugOn = (sugOn - 1 + sugs.length) % sugs.length; }
+  else if (e.key === "Escape" && open) { hideSug(); return; }
+  else if (e.key === "Enter") { e.preventDefault(); if (open && sugOn >= 0) useSug(sugOn); else { hideSug(); add(); } return; }
+  else return;
+  for (const li of document.querySelectorAll("#acl li")) li.classList.toggle("on", +li.dataset.i === sugOn);
+  document.querySelector("#acl li.on")?.scrollIntoView({ block: "nearest" });
+});
+$("#acl").addEventListener("mousedown", e => { const li = e.target.closest("li"); if (li) { e.preventDefault(); useSug(+li.dataset.i); } });
+$("#add").addEventListener("click", add);
+$("#log").addEventListener("click", e => { const b = e.target.closest("button[data-del]"); if (b) { log.splice(+b.dataset.del, 1); save(); renderLog(); render(); } });
+$("#copy").addEventListener("click", async () => {
+  if (!log.length) { toast("복사할 기록이 없어요"); return; }
+  const tsv = log.map(r => [r.date, r.q, r.a, r.note].map(v => String(v).replace(/[\t\n]/g, " ")).join("\t")).join("\n");
+  try { await navigator.clipboard.writeText(tsv); toast(`${log.length}줄 복사했어요. 시트에 붙여넣으세요`); }
+  catch (err) { toast("복사가 막혔어요. 표를 드래그해서 복사해 주세요"); }
+});
+$("#wipe").addEventListener("click", () => $("#cf").classList.add("on"));
+$("#cfn").addEventListener("click", () => $("#cf").classList.remove("on"));
+$("#cfy").addEventListener("click", () => { log = []; save(); renderLog(); render(); $("#cf").classList.remove("on"); toast("비웠어요"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#lk").hidden) { closeLock(); return; } if (e.key === "Escape" && !$("#md").hidden) { closeMd(); return; } if (e.key === "/" && !["INPUT"].includes(document.activeElement.tagName)) { e.preventDefault(); $("#q").focus(); } });
+
+render(); renderLog(); preview(); $("#q").focus();
+}
+</script>
+</body>
+</html>
