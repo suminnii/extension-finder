@@ -1016,7 +1016,12 @@ $("#chcopy").addEventListener("click", async () => {
 
 // ---- 로고·캐릭터 이미지 (이 브라우저에만 저장)
 function showLogo(src) { $("#logoi").src = src || ""; $("#logo").classList.toggle("has", !!src); }
-try { showLogo(localStorage.getItem(LKEY) || ""); } catch (e) {}
+// 이 PC에서 넣은 이미지가 있으면 그걸, 없으면 저장소의 suryong.png를 기본으로 보여줌
+{
+  let saved = ""; try { saved = localStorage.getItem(LKEY) || ""; } catch (e) {}
+  if (saved && saved !== "none") showLogo(saved);
+  else if (!saved) { const im = new Image(); im.onload = () => showLogo("suryong.png"); im.src = "suryong.png"; }
+}
 $("#logof").addEventListener("change", e => {
   const f = e.target.files[0]; if (!f) return;
   const rd = new FileReader();
@@ -1033,7 +1038,7 @@ $("#logof").addEventListener("change", e => {
   };
   rd.readAsDataURL(f); e.target.value = "";
 });
-$("#logox").addEventListener("click", () => { showLogo(""); try { localStorage.removeItem(LKEY); } catch (e) {} });
+$("#logox").addEventListener("click", () => { showLogo(""); try { localStorage.setItem(LKEY, "none"); } catch (e) {} });
 
 $("#chips").innerHTML = CHIPS.map(c => `<button type="button" aria-pressed="false">${esc(c)}</button>`).join("");
 $("#chips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("#q").value = b.textContent; selKey = ""; render(); });
